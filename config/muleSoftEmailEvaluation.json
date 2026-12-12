@@ -1,0 +1,83 @@
+﻿{
+    "classifications":  {
+                            "pass":  "PASS",
+                            "failure":  "FAILURE",
+                            "unknown":  "UNKNOWN"
+                        },
+    "applicationAlert":  {
+                             "emailType":  "MULESOFT_APPLICATION_ALERT",
+                             "subjectPatterns":  [
+                                                     "MuleSoft\\s+Application\\s+Alert(?:\\s*[-:|]\\s*(?\u003cApplication\u003e[^|;]+))?",
+                                                     "MuleSoft\\s+Application\\s+CRITICAL\\s+Alert(?:\\s*[-:|]\\s*(?\u003cApplication\u003e[^|;]+))?",
+                                                     "CRITICAL\\s+Alert(?:\\s*[-:|]\\s*(?\u003cApplication\u003e[^|;]+))?"
+                                                 ],
+                             "subjectApplicationPatterns":  [
+                                                                "\\((?\u003cApplication\u003e[A-Za-z0-9][A-Za-z0-9._-]*)\\)\\s*$"
+                                                            ],
+                             "fieldLabels":  {
+                                                 "Environment":  [
+                                                                     "Environment"
+                                                                 ],
+                                                 "ApplicationName":  [
+                                                                         "Application Name"
+                                                                     ],
+                                                 "ErrorCode":  [
+                                                                   "Error Code"
+                                                               ],
+                                                 "CorrelationId":  [
+                                                                       "Correlation ID",
+                                                                       "CorrelationId"
+                                                                   ],
+                                                 "FlowName":  [
+                                                                  "Flow Name"
+                                                              ],
+                                                 "ErrorMessage":  [
+                                                                      "Error Message"
+                                                                  ],
+                                                 "ErrorDescription":  [
+                                                                          "Error Description"
+                                                                      ]
+                                             },
+                             "validErrorCodePattern":  "^[0-9]{3}$",
+                             "failureErrorCodes":  [
+                                                       "400",
+                                                       "500"
+                                                   ]
+                         },
+    "successNotification":  {
+                                "emailType":  "MULESOFT_SUCCESS_NOTIFICATION",
+                                "subjectPatterns":  [
+                                                        "MuleSoft\\s+Application\\s+Notification\\s*:\\s*Successfully\\s+Completed",
+                                                        "MuleSoft\\s+Application\\s+Notification\\s+success(?:\\s*[-:|]\\s*(?\u003cApplication\u003e[^|;]+))?",
+                                                        "MuleSoft\\s+success\\s+notification(?:\\s*[-:|]\\s*(?\u003cApplication\u003e[^|;]+))?"
+                                                    ],
+                                "subjectApplicationPatterns":  [
+                                                                   "Successfully\\s+Completed\\s+(?:for\\s+)?(?:Application(?:\\s+Name)?\\s*[:=]\\s*)(?\u003cApplication\u003e[^|;()]+)",
+                                                                   "Successfully\\s+Completed\\s+(?:for\\s+)?\\((?\u003cApplication\u003e[^()]+)\\)",
+                                                                   "Successfully\\s+Completed\\s+(?:for\\s+)?(?\u003cApplication\u003e[A-Za-z0-9][A-Za-z0-9._-]*)(?:\\s+-\\s+|\\s*\\||\\s*$)",
+                                                                   "\\((?\u003cApplication\u003e[A-Za-z0-9][A-Za-z0-9._-]*)\\)\\s*$"
+                                                               ],
+                                "fieldLabels":  {
+                                                    "ApplicationName":  [
+                                                                            "Application Name"
+                                                                        ],
+                                                    "StartTime":  [
+                                                                      "Start Time"
+                                                                  ],
+                                                    "EndTime":  [
+                                                                    "End Time"
+                                                                ],
+                                                    "TotalNumberOfRecords":  [
+                                                                                 "Total Number of records"
+                                                                             ],
+                                                    "NumberOfSuccessfulRecords":  [
+                                                                                      "Number of Successful records"
+                                                                                  ],
+                                                    "NumberOfFailedRecords":  [
+                                                                                  "Number of Failed records"
+                                                                              ]
+                                                },
+                                "nonNegativeIntegerPattern":  "^[0-9]+$",
+                                "zeroRecordsClassification":  "UNKNOWN"
+                            }
+}

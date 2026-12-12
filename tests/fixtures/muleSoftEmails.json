@@ -1,0 +1,29 @@
+{
+  "fixtures": [
+    {
+      "name": "application-alert-400",
+      "subject": "MuleSoft Application Alert - PaymentSync",
+      "body": "Environment: Production\nApplication Name: PaymentSync\nError Code: 400\nCorrelation ID: corr-synthetic-001\nFlow Name: payment-sync-main\nError Message: Invalid payment request\nError Description: Request validation failed."
+    },
+    {
+      "name": "critical-alert-500-incomplete-fields",
+      "subject": "CRITICAL Alert - CustomerSync",
+      "body": "Environment: Production\nApplication Name: CustomerSync\nError Code: 500\nCorrelation ID: corr-synthetic-002\nFlow Name: [Flow Name]\nError Message: [Error Message]\nError Description: [Error Description]"
+    },
+    {
+      "name": "success-notification-all-passed",
+      "subject": "MuleSoft success notification - InventorySync",
+      "body": "Application Name: InventorySync\nStart Time: 2026-12-11 20:00:00\nEnd Time: 2026-12-11 20:05:00\nTotal Number of records: 13\nNumber of Successful records: 13\nNumber of Failed records: 0"
+    },
+    {
+      "name": "success-notification-with-failures",
+      "subject": "MuleSoft success notification - OrderSync",
+      "body": "Application Name: OrderSync\nStart Time: 2026-12-11 20:10:00\nEnd Time: 2026-12-11 20:15:00\nTotal Number of records: 13\nNumber of Successful records: 11\nNumber of Failed records: 2"
+    },
+    {
+      "name": "customer-sync-alert-500-numeric-code",
+      "subject": "[TEST] MuleSoft Application Alert: Error in CustomerSync flow (anb-customer-sync)",
+      "body": "Error Code: 500\nApplication Error Identifier: CUSTOMER_SYNC_500\nFlow Name: CustomerSync\nError Message: CustomerSync process failed during customer data synchronization.\nError Description: The application encountered an error while processing customer synchronization."
+    }
+  ]
+}

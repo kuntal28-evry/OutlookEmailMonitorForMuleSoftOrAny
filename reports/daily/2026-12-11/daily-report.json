@@ -1,0 +1,65 @@
+﻿{
+    "DailySummary":  {
+                         "ReportDate":  "2026-12-11",
+                         "TotalEmailsProcessed":  3,
+                         "SUCCESSCount":  0,
+                         "FAILURECount":  3,
+                         "UNKNOWNCount":  0,
+                         "DuplicateCount":  0,
+                         "UnconfiguredSenderCount":  0,
+                         "ProcessingErrors":  0,
+                         "CycleErrors":  0,
+                         "AlertsGenerated":  3,
+                         "NotificationsGenerated":  0,
+                         "NotificationsFailed":  0,
+                         "NotificationsSuppressed":  0,
+                         "FlagPreviews":  0,
+                         "InvalidJsonlEntries":  0,
+                         "LogFileAvailable":  true,
+                         "DataQualityIssues":  [
+                                                   "Missing notification history: notificationHistory.json",
+                                                   "Duplicate, unconfigured sender, cycle error and flag preview counts require cycle summaries and are currently unavailable from JSONL logs."
+                                               ],
+                         "NotificationStatusByReason":  {
+
+                                                        }
+                     },
+    "FailureReport":  {
+                          "ReportDate":  "2026-12-11",
+                          "Failures":  [
+                                           {
+                                               "Timestamp":  "2026-12-11T08:27:41.1260931Z",
+                                               "ClassificationReason":  "A configured failure condition matched.",
+                                               "MatchedFailureConditions":  "Job execution failed",
+                                               "NotificationStatus":  "Unavailable",
+                                               "RecoveryInformation":  "Not available"
+                                           },
+                                           {
+                                               "Timestamp":  "2026-12-11T08:54:29.4825765Z",
+                                               "ClassificationReason":  "A configured failure condition matched.",
+                                               "MatchedFailureConditions":  "Job execution failed",
+                                               "NotificationStatus":  "Unavailable",
+                                               "RecoveryInformation":  "Not available"
+                                           },
+                                           {
+                                               "Timestamp":  "2026-12-11T09:07:39.5458440Z",
+                                               "ClassificationReason":  "A configured failure condition matched.",
+                                               "MatchedFailureConditions":  "Job execution failed",
+                                               "NotificationStatus":  "Unavailable",
+                                               "RecoveryInformation":  "Not available"
+                                           }
+                                       ],
+                          "DataQualityIssues":  [
+
+                                                ]
+                      },
+    "NotificationHistoryReport":  {
+                                      "ReportDate":  "2026-12-11",
+                                      "Notifications":  [
+
+                                                        ],
+                                      "DataQualityIssues":  [
+                                                                "Missing notification history: notificationHistory.json"
+                                                            ]
+                                  }
+}

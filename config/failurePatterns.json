@@ -1,0 +1,6 @@
+{
+  "enabled": false,
+  "windowDays": 30,
+  "minimumOccurrences": 2,
+  "similarityThreshold": 0.6
+}

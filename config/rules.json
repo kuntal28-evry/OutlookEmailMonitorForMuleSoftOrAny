@@ -1,0 +1,39 @@
+
+{
+  "rules": [
+    {
+      "id": "RULE001",
+      "name": "CustomerSync Failure Detection",
+      "senderId": "SENDER001",
+      "enabled": true,
+      "failureConditions": [
+        "Execution Status: FAILED",
+        "Job execution failed",
+        "Job failed",
+        "Database connection failure",
+        "Retry failed",
+        "Retry attempt failed",
+        "All retry attempts failed"
+      ],
+      "successConditions": [
+        "Execution Status: SUCCESS",
+        "Job completed successfully"
+      ],
+      "recoveryConditions": [
+        "Retry succeeded",
+        "Retry successful",
+        "Job recovered",
+        "Recovered successfully",
+        "Recovery completed"
+      ],
+      "finalSuccessConditions": [
+        "Final Status: SUCCESS",
+        "Final Job Status: SUCCESS"
+      ],
+      "finalFailureConditions": [
+        "Final Status: FAILED",
+        "Final Job Status: FAILED"
+      ]
+    }
+  ]
+}

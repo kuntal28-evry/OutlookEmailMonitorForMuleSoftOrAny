@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuleSoft Email Evaluation Report</title>
+<style>
+body { font-family: Segoe UI, Arial, sans-serif; color: #1f2937; margin: 2rem; }
+h1 { color: #123b5d; }
+.notice { border-left: 5px solid #d99000; background: #fff7df; padding: 1rem; }
+.summary { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
+.summary div { border: 1px solid #d1d5db; border-radius: 4px; padding: .75rem 1rem; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #d1d5db; padding: .55rem; text-align: left; vertical-align: top; }
+th { background: #eaf0f5; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.muted { color: #4b5563; }
+</style></head><body>
+<h1>MuleSoft Email Evaluation Report</h1>
+<p class="notice"><strong>POC report:</strong> evaluation output for review only; not a production monitoring or incident record.</p>
+<p><strong>Report generated at:</strong> 2026-12-12T09:31:48.9293168+00:00</p>
+<div class="summary">
+<div><strong>Total evaluated emails</strong><br>1</div>
+<div><strong>PASS</strong><br>0</div>
+<div><strong>FAILURE</strong><br>1</div>
+<div><strong>UNKNOWN</strong><br>0</div>
+</div>
+<p class="muted">ReceivedTime is shown as supplied by the isolated validator. Any displayed UTC offset is preserved; a value without an offset is not assigned one. EvaluatedAt marks evaluation start, immediately before field extraction and classification; no completion timestamp is recorded. EvaluatedAt and report generation time retain their UTC offset.</p>
+<p class="muted">ProductionFilesUnchanged reflects the existing state, logs, and reports snapshot taken during isolated email evaluation. The new report files below are expected reporting outputs.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Subject</th>
+<th>Application</th>
+<th>EmailType</th>
+<th>Classification</th>
+<th>Reason</th>
+<th>CorrelationId</th>
+<th>ReceivedTime</th>
+<th>EvaluatedAt</th>
+<th>Missing fields</th>
+<th>Extracted fields</th>
+<th>Target fingerprint</th>
+<th>Production files unchanged</th>
+</tr></thead><tbody>
+<tr>
+<td>[TEST] MuleSoft Application Alert: Error in CustomerSync flow (anb-customer-sync)</td>
+<td>anb-customer-sync</td>
+<td>MULESOFT_APPLICATION_ALERT</td>
+<td>FAILURE</td>
+<td>Configured MuleSoft failure error code &#39;500&#39; was detected.</td>
+<td>TEST-CORR-20261212-002</td>
+<td>2026-12-12T14:59:59.7210000</td>
+<td>2026-12-12T09:31:48.8358306+00:00</td>
+<td></td>
+<td>{
+    &quot;Environment&quot;:  &quot;TEST&quot;,
+    &quot;ErrorDescription&quot;:  &quot;The application encountered an error while processing customer synchronization.&quot;,
+    &quot;ErrorCode&quot;:  &quot;500&quot;,
+    &quot;ApplicationName&quot;:  &quot;anb-customer-sync&quot;,
+    &quot;CorrelationId&quot;:  &quot;TEST-CORR-20261212-002&quot;,
+    &quot;ErrorMessage&quot;:  &quot;CustomerSync process failed during customer data synchronization.&quot;,
+    &quot;FlowName&quot;:  &quot;CustomerSync&quot;
+}</td>
+<td>F70B93111DFDC8D161C52CF076AC78964B4D1E80FDD0974B4C06C1A938D73AF4</td>
+<td>True</td>
+</tr>
+</tbody></table></div></body></html>

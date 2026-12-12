@@ -1,0 +1,4 @@
+﻿"Timestamp","ClassificationReason","MatchedFailureConditions","NotificationStatus","RecoveryInformation"
+"2026-12-11T08:27:41.1260931Z","A configured failure condition matched.","Job execution failed","Unavailable","Not available"
+"2026-12-11T08:54:29.4825765Z","A configured failure condition matched.","Job execution failed","Unavailable","Not available"
+"2026-12-11T09:07:39.5458440Z","A configured failure condition matched.","Job execution failed","Unavailable","Not available"

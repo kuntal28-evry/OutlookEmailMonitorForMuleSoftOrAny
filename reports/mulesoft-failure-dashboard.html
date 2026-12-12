@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>MuleSoft Rolling 7-Day Failure Dashboard</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:28px;background:#f4f7fb;color:#182230}
+h1{margin-bottom:4px}.subtle{color:#5d6878;font-size:13px}
+.totals{display:flex;gap:14px;margin:20px 0}.card{background:#fff;border:1px solid #dce3ec;border-radius:8px;padding:14px 18px;min-width:150px}
+.value{font-size:26px;font-weight:700}.label{color:#5d6878}
+.table-wrap{overflow:auto;background:#fff;border:1px solid #dce3ec;border-radius:8px}
+table{width:100%;border-collapse:collapse;min-width:1150px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #e6ebf1;vertical-align:top}
+th{background:#edf2f8;position:sticky;top:0}td{max-width:320px;overflow-wrap:anywhere}
+.review-button{background:#1769aa;color:#fff;border:0;border-radius:4px;padding:8px 11px;cursor:pointer}
+.review-button:disabled{opacity:.55;cursor:wait}.reviewed{color:#17643a}.empty{text-align:center;padding:30px;color:#5d6878}
+#action-status{min-height:20px;color:#8a3400;margin:10px 0}
+</style>
+</head>
+<body>
+<h1>MuleSoft Failure Dashboard</h1>
+<div class="subtle">Rolling window: last 7 days Â· Updated: 2026-12-12T18:39:53.0472765+05:30 Â· POC monitoring view</div>
+<div class="totals">
+  <div class="card"><div class="value">9</div><div class="label">Total failures</div></div>
+  <div class="card"><div class="value">8</div><div class="label">Pending reviews</div></div>
+  <div class="card"><div class="value">1</div><div class="label">Reviewed failures</div></div>
+</div>
+<div id="action-status" role="status"></div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Received date/time</th><th>Subject</th><th>Application</th><th>Error code</th><th>Error message</th><th>Correlation ID</th><th>Review status</th></tr></thead>
+<tbody>
+<tr><td>2026-12-12 18:39:04 +05:30</td><td>[TEST] MuleSoft Application Alert: PaymentSync flow failed (anb-payment-sync)</td><td>anb-payment-sync</td><td>500</td><td>PaymentSync process failed while submitting payment transaction details.</td><td>TEST-CORR-20261212-003</td><td><button type="button" class="review-button" data-fingerprint="A6EEED1F8ED234F5CC842EA2D4C6540246E02F2D46136A685C191BD26422C1D2" data-reviewer="Kuntal" onclick="markReviewed(this)">Mark as Reviewed</button></td></tr>
+<tr><td>2026-12-12 14:59:59 +05:30</td><td>[TEST] MuleSoft Application Alert: Error in CustomerSync flow (anb-customer-sync)</td><td>anb-customer-sync</td><td>500</td><td>CustomerSync process failed during customer data synchronization.</td><td>TEST-CORR-20261212-002</td><td><span class="reviewed">Reviewed by Kuntal<br>2026-12-12 15:37:45 +05:30</span></td></tr>
+<tr><td>2026-12-12 14:50:15 +05:30</td><td>[TEST] MuleSoft Application Alert: Error in CustomerSync flow (anb-customer-sync)</td><td>anb-customer-sync</td><td>500</td><td>CustomerSync process failed during customer data synchronization.</td><td>TEST-CORR-20261212-002</td><td><button type="button" class="review-button" data-fingerprint="C6713D8CB0C834EB7153B3E393173ECDE3645F6A7AD027F4FD8CD3F7A43B1629" data-reviewer="Kuntal" onclick="markReviewed(this)">Mark as Reviewed</button></td></tr>
+<tr><td>2026-12-12 13:15:45 +05:30</td><td>[TEST] MuleSoft Application Notification: Successfully Completed LoanSync process (anb-loan-sync)</td><td>anb-loan-sync</td><td></td><td></td><td></td><td><button type="button" class="review-button" data-fingerprint="7A77AAFFC7F0E57884000D855A0B0F898A1368C6AF83F98391F57D2832E57985" data-reviewer="Kuntal" onclick="markReviewed(this)">Mark as Reviewed</button></td></tr>
+<tr><td>2026-12-12 13:07:46 +05:30</td><td>[TEST] MuleSoft Application Notification: Successfully Completed CustomerSync process (anb-customer-sync)</td><td>anb-customer-sync</td><td></td><td></td><td></td><td><button type="button" class="review-button" data-fingerprint="9D441BE86F799640F6C4EF8EA73ADFAB7F0845AA332EE60214AEF143923506E8" data-reviewer="Kuntal" onclick="markReviewed(this)">Mark as Reviewed</button></td></tr>
+<tr><td>2026-12-12 13:03:54 +05:30</td><td>[TEST] MuleSoft Application Alert: Error in CustomerSync flow (anb-customer-sync)</td><td>anb-customer-sync</td><td>400</td><td>Bad Request</td><td>TEST-CUSTOMER-20261212-002</td><td><button type="button" class="review-button" data-fingerprint="00B41543D725B85E58E6D3CA2A66C323A9051C93685B173C127626A2D8B0B2C7" data-reviewer="Kuntal" onclick="markReviewed(this)">Mark as Reviewed</button></td></tr>
+<tr><td>2026-12-12 13:01:31 +05:30</td><td>[TEST] MuleSoft Application Alert: Error in ARP SMS SFTP flow (anb-arp-sms-del)</td><td>anb-arp-sms-del</td><td>500</td><td>Internal Server Error</td><td>TEST-ARP-20261212-001</td><td><button type="button" class="review-button" data-fingerprint="00E67D91434D29F637AFFDB92908388B73FF49A9A89C60EA8EC0FBE0D040ECEA" data-reviewer="Kuntal" onclick="markReviewed(this)">Mark as Reviewed</button></td></tr>
+<tr><td>2026-12-11 23:02:40 +05:30</td><td>[PROD] MuleSoft Application Alert : Error in ARP SMS SFTP flow for (anb-arp-sms-del)</td><td>&quot;anb-arp-sms-del&quot;</td><td>500</td><td>&quot;[Error Message]&quot;</td><td>&quot;[REDACTED_TOKEN]&quot;</td><td><button type="button" class="review-button" data-fingerprint="051F763915AA6453778A69EE63E6DBFD26502FAF4D4404C31022918FC95069B2" data-reviewer="Kuntal" onclick="markReviewed(this)">Mark as Reviewed</button></td></tr>
+<tr><td>2026-12-11 23:02:07 +05:30</td><td>[PROD] MuleSoft Application CRITICAL Alert : Error while processing</td><td>&quot;anb-loan-prc&quot;</td><td>500</td><td>&quot;[Error Message]&quot;</td><td>&quot;[REDACTED_TOKEN]&quot;</td><td><button type="button" class="review-button" data-fingerprint="F82E8C76EB56385CD819FA21E6B96AAFBEEDC0D7300D77949329F1CD5D1BEF6A" data-reviewer="Kuntal" onclick="markReviewed(this)">Mark as Reviewed</button></td></tr>
+
+</tbody>
+</table>
+</div>
+<script>
+const actionToken = '288B53081707EDD4EEDC8BC598D17E1C0FA4DFE919E4B5FF2C033DC45BD79D60';
+async function markReviewed(button) {
+  let reviewerName = button.dataset.reviewer || '';
+  if (!reviewerName) {
+    reviewerName = window.prompt('Enter your name to record this review:') || '';
+  }
+  reviewerName = reviewerName.trim();
+  if (!reviewerName) {
+    document.getElementById('action-status').textContent = 'Review cancelled; a reviewer name is required.';
+    return;
+  }
+  button.disabled = true;
+  try {
+    const response = await fetch('/review', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        fingerprint: button.dataset.fingerprint,
+        reviewerName: reviewerName,
+        actionToken: actionToken
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.message || 'Review could not be saved.');
+    }
+    window.location.reload();
+  } catch (error) {
+    button.disabled = false;
+    document.getElementById('action-status').textContent = error.message;
+  }
+}
+</script>
+</body>
+</html>

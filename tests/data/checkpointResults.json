@@ -1,0 +1,24 @@
+{
+  "results": [
+    {
+      "CheckpointId": "API-GATEWAY",
+      "Status": "HEALTHY",
+      "StatusCode": 200
+    },
+    {
+      "CheckpointId": "DATABASE",
+      "Status": "READ_ONLY",
+      "StatusCode": 1
+    },
+    {
+      "CheckpointId": "OPTIONAL-CACHE",
+      "Status": "FAILED",
+      "StatusCode": 1
+    },
+    {
+      "CheckpointId": "UNCONFIGURED-SYNTHETIC",
+      "Status": "READY",
+      "StatusCode": 200
+    }
+  ]
+}

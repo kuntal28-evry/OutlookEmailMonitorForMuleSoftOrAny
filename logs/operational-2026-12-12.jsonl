@@ -1,0 +1,6 @@
+﻿{"TimestampUtc":"2026-12-12T10:06:50.1154950Z","ProcessId":5548,"Event":"ApplicationStarted","Status":"Starting","Detail":"Mode=OneTime"}
+{"TimestampUtc":"2026-12-12T10:07:19.0375186Z","ProcessId":5548,"Event":"PollingCycleCompleted","Status":"Completed","Detail":"One-time polling cycle completed"}
+{"TimestampUtc":"2026-12-12T10:07:19.0669810Z","ProcessId":5548,"Event":"ApplicationStopped","Status":"Stopped","Detail":"Monitoring shutdown completed"}
+{"TimestampUtc":"2026-12-12T13:09:23.3575190Z","ProcessId":38236,"Event":"ApplicationStarted","Status":"Starting","Detail":"Mode=OneTime"}
+{"TimestampUtc":"2026-12-12T13:09:40.7552590Z","ProcessId":38236,"Event":"PollingCycleCompleted","Status":"Completed","Detail":"One-time polling cycle completed"}
+{"TimestampUtc":"2026-12-12T13:09:40.7801577Z","ProcessId":38236,"Event":"ApplicationStopped","Status":"Stopped","Detail":"Monitoring shutdown completed"}

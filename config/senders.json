@@ -1,0 +1,12 @@
+
+{
+  "senders": [
+    {
+      "id": "SENDER001",
+      "email": "testdemo28111999@gmail.com",
+      "displayName": "CustomerSync Monitor",
+      "enabled": true,
+      "description": "Sender used for CustomerSync failure monitoring"
+    }
+  ]
+}

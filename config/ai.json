@@ -1,0 +1,5 @@
+{
+  "enabled": false,
+  "model": "llama3.2:latest",
+  "timeoutSeconds": 30
+}

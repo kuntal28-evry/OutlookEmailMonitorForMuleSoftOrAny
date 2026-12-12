@@ -1,0 +1,66 @@
+{
+  "checkpoints": [
+    {
+      "id": "API-GATEWAY",
+      "title": "API gateway health",
+      "enabled": true,
+      "expectedStatus": "HEALTHY",
+      "acceptedPassValues": [
+        "READY",
+        "HEALTHY"
+      ],
+      "acceptedFailValues": [
+        "FAILED",
+        "UNAVAILABLE"
+      ],
+      "acceptedPartialPassValues": [
+        "DEGRADED"
+      ],
+      "expectedStatusCodes": [
+        200,
+        206,
+        503
+      ]
+    },
+    {
+      "id": "DATABASE",
+      "title": "Database connectivity",
+      "enabled": true,
+      "expectedStatus": "CONNECTED",
+      "acceptedPassValues": [
+        "CONNECTED"
+      ],
+      "acceptedFailValues": [
+        "DISCONNECTED",
+        "FAILED"
+      ],
+      "acceptedPartialPassValues": [
+        "READ_ONLY"
+      ],
+      "expectedStatusCodes": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "OPTIONAL-CACHE",
+      "title": "Optional cache service",
+      "enabled": false,
+      "expectedStatus": "AVAILABLE",
+      "acceptedPassValues": [
+        "AVAILABLE"
+      ],
+      "acceptedFailValues": [
+        "FAILED"
+      ],
+      "acceptedPartialPassValues": [
+        "DEGRADED"
+      ],
+      "expectedStatusCodes": [
+        0,
+        1
+      ]
+    }
+  ]
+}

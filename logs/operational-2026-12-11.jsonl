@@ -1,0 +1,24 @@
+﻿{"TimestampUtc":"2026-12-11T09:54:27.3218679Z","ProcessId":12684,"Event":"ApplicationStarted","Status":"Starting","Detail":"Mode=Continuous"}
+{"TimestampUtc":"2026-12-11T09:54:27.8004858Z","ProcessId":12684,"Event":"PollingCycleCompleted","Status":"Completed","Detail":"Cycle processed=0; errors=0; cycleErrors=0"}
+{"TimestampUtc":"2026-12-11T09:54:34.4671468Z","ProcessId":12684,"Event":"ApplicationStopped","Status":"Stopped","Detail":"Monitoring shutdown completed"}
+{"TimestampUtc":"2026-12-11T09:55:05.8841424Z","ProcessId":25408,"Event":"ApplicationStarted","Status":"Starting","Detail":"Mode=Continuous"}
+{"TimestampUtc":"2026-12-11T09:55:06.2515440Z","ProcessId":25408,"Event":"PollingCycleCompleted","Status":"Completed","Detail":"Cycle processed=0; errors=0; cycleErrors=0"}
+{"TimestampUtc":"2026-12-11T09:55:10.7758852Z","ProcessId":25408,"Event":"ApplicationStopped","Status":"Stopped","Detail":"Monitoring shutdown completed"}
+{"TimestampUtc":"2026-12-11T10:01:30.8242457Z","ProcessId":33340,"Event":"ApplicationStarted","Status":"Starting","Detail":"Mode=Continuous"}
+{"TimestampUtc":"2026-12-11T10:01:31.1565730Z","ProcessId":33340,"Event":"PollingCycleCompleted","Status":"Completed","Detail":"Cycle processed=0; errors=0; cycleErrors=0"}
+{"TimestampUtc":"2026-12-11T10:01:36.0166807Z","ProcessId":33340,"Event":"ApplicationStopped","Status":"Stopped","Detail":"Monitoring shutdown completed"}
+{"TimestampUtc":"2026-12-11T10:01:46.8279912Z","ProcessId":19016,"Event":"ApplicationStarted","Status":"Starting","Detail":"Mode=Continuous"}
+{"TimestampUtc":"2026-12-11T10:01:47.2084313Z","ProcessId":19016,"Event":"PollingCycleCompleted","Status":"Completed","Detail":"Cycle processed=0; errors=0; cycleErrors=0"}
+{"TimestampUtc":"2026-12-11T10:02:47.6207833Z","ProcessId":19016,"Event":"PollingCycleCompleted","Status":"Completed","Detail":"Cycle processed=0; errors=0; cycleErrors=0"}
+{"TimestampUtc":"2026-12-11T10:03:48.0718220Z","ProcessId":19016,"Event":"PollingCycleCompleted","Status":"Completed","Detail":"Cycle processed=0; errors=0; cycleErrors=0"}
+{"TimestampUtc":"2026-12-11T10:04:48.4842590Z","ProcessId":19016,"Event":"PollingCycleCompleted","Status":"Completed","Detail":"Cycle processed=0; errors=0; cycleErrors=0"}
+{"TimestampUtc":"2026-12-11T10:05:48.9920857Z","ProcessId":19016,"Event":"PollingCycleCompleted","Status":"Completed","Detail":"Cycle processed=0; errors=0; cycleErrors=0"}
+{"TimestampUtc":"2026-12-11T10:06:49.4242033Z","ProcessId":19016,"Event":"PollingCycleCompleted","Status":"Completed","Detail":"Cycle processed=0; errors=0; cycleErrors=0"}
+{"TimestampUtc":"2026-12-11T10:07:49.7737097Z","ProcessId":19016,"Event":"PollingCycleCompleted","Status":"Completed","Detail":"Cycle processed=0; errors=0; cycleErrors=0"}
+{"TimestampUtc":"2026-12-11T10:08:47.4438776Z","ProcessId":19016,"Event":"ApplicationStopped","Status":"Stopped","Detail":"Monitoring shutdown completed"}
+{"TimestampUtc":"2026-12-11T12:19:00.8641860Z","ProcessId":6872,"Event":"ApplicationStarted","Status":"Starting","Detail":"Mode=OneTime"}
+{"TimestampUtc":"2026-12-11T12:19:25.4497139Z","ProcessId":6872,"Event":"PollingCycleCompleted","Status":"Completed","Detail":"One-time polling cycle completed"}
+{"TimestampUtc":"2026-12-11T12:19:25.4726744Z","ProcessId":6872,"Event":"ApplicationStopped","Status":"Stopped","Detail":"Monitoring shutdown completed"}
+{"TimestampUtc":"2026-12-11T15:37:09.9444564Z","ProcessId":33880,"Event":"ApplicationStarted","Status":"Starting","Detail":"Mode=OneTime"}
+{"TimestampUtc":"2026-12-11T15:37:33.9521332Z","ProcessId":33880,"Event":"PollingCycleCompleted","Status":"Completed","Detail":"One-time polling cycle completed"}
+{"TimestampUtc":"2026-12-11T15:37:33.9841731Z","ProcessId":33880,"Event":"ApplicationStopped","Status":"Stopped","Detail":"Monitoring shutdown completed"}

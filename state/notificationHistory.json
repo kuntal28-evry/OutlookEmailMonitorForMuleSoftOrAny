@@ -1,0 +1,28 @@
+﻿{
+    "notifications":  [
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFNnD68ZAxBmtmmn0ksqt8rEhn_+JXN-esDHQJ_0CucnAyw@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-11T12:19:25.1664286Z",
+                              "updatedAt":  "2026-12-11T12:19:25.1664286Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "A configured failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFN=jdk+2T46r6kc5+MWYLEjyyONZEEPN2CNwetkOXT9LYw@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-12T10:07:17.1404161Z",
+                              "updatedAt":  "2026-12-12T10:07:17.1404161Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "A configured failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFNn7CpQNRRJNd5c4kK-wqPkBL3NMECZqZv7Y2=kmPkG3rA@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-12T10:07:17.4103992Z",
+                              "updatedAt":  "2026-12-12T10:07:17.4103992Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "A configured failure condition matched."
+                          }
+                      ]
+}
