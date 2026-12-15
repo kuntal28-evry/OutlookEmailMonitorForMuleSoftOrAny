@@ -1,0 +1,45 @@
+{
+    "SchemaVersion":  2,
+    "IncidentReference":  "INC-99D27D70E1032B85CB58344C",
+    "DetectionTimestampUtc":  "2026-12-12T16:47:12.9953690Z",
+    "ConfirmedFacts":  {
+                           "DeterministicClassification":  "FAILURE",
+                           "ClassificationReason":  "A configured failure condition matched.",
+                           "MatchedFailureConditions":  [
+                                                            "Database connection failure"
+                                                        ],
+                           "RecoveryInformation":  null,
+                           "NotificationGenerationStatus":  "Generated"
+                       },
+    "AIAdvisories":  {
+                         "Interpretation":  null,
+                         "FailureAnalysis":  null,
+                         "FailurePatternAnalysis":  {
+                                                        "AnalysisStatus":  "DISABLED",
+                                                        "WindowDays":  30,
+                                                        "MinimumOccurrences":  2,
+                                                        "SimilarityThreshold":  0.6,
+                                                        "HistoricalRecordsUsed":  0,
+                                                        "InvalidRecordsIgnored":  0,
+                                                        "Patterns":  [
+
+                                                                     ],
+                                                        "DeterministicSummary":  "Pattern analysis is disabled by configuration.",
+                                                        "AIAdvisory":  null,
+                                                        "HumanReviewRequired":  true
+                                                    }
+                     },
+    "HumanReviewStatus":  "Required",
+    "RecommendedInvestigationSteps":  [
+
+                                      ],
+    "LifecycleState":  "Detected",
+    "ReportGeneratedAtUtc":  "2026-12-12T16:47:13.2015597Z",
+    "UnavailableInformation":  [
+                                   "Raw email text, sender addresses, identifiers and quoted AI evidence are omitted for privacy.",
+                                   "No AI interpretation was attached to this incident.",
+                                   "AI failure analysis was unavailable, disabled, or failed.",
+                                   "Failure-pattern analysis status: DISABLED.",
+                                   "No deterministic recovery condition was matched; recovery outcome is unavailable."
+                               ]
+}

@@ -154,6 +154,66 @@ try {
                 }
             )
         }
+    [System.IO.File]::WriteAllText(
+        (Join-Path $productionRoot "config\email-sources.json"),
+        @'
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "single-validation",
+      "name": "Single Validation",
+      "application": "CustomerSync",
+      "enabled": true,
+      "outlook": {
+        "mailbox": {"type": "default"},
+        "folders": [["Inbox"]]
+      },
+      "senderMatch": {
+        "mode": "allowlist",
+        "addresses": [
+          {"email": "single-validation@example.test", "enabled": true}
+        ]
+      }
+    }
+  ]
+}
+'@,
+        [System.Text.UTF8Encoding]::new($false)
+    )
+    [System.IO.File]::WriteAllText(
+        (Join-Path $productionRoot "config\email-rules.json"),
+        @'
+{
+  "schemaVersion": 1,
+  "fieldSets": [],
+  "emailTypes": [],
+  "rules": [
+    {
+      "id": "single-validation-failure",
+      "name": "Single validation failure",
+      "type": "classification",
+      "classificationGroup": "ordinary",
+      "enabled": true,
+      "priority": 100,
+      "sourceIds": ["single-validation"],
+      "conditions": {
+        "any": [
+          {
+            "field": "email.content",
+            "operator": "containsIgnoringNegation",
+            "value": "Job execution failed"
+          }
+        ]
+      },
+      "outcome": "FAILURE",
+      "reason": "A configured failure condition matched."
+    }
+  ]
+}
+'@,
+        [System.Text.UTF8Encoding]::new($false)
+    )
     Write-SingleValidationJson `
         -Path (Join-Path $productionRoot "config\templates.json") `
         -Value @{
@@ -223,7 +283,7 @@ try {
         ) `
         -Name "Candidate discovery displays the complete SHA-256 fingerprint"
 
-    $configuration = Get-MonitoringConfiguration `
+    $configuration = Get-GeneralMonitoringConfiguration `
         -ProjectRoot $productionRoot
     $trackingConfiguration = Get-FailureEmailTrackingConfiguration `
         -ProjectRoot $productionRoot

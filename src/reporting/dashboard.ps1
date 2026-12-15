@@ -1362,8 +1362,12 @@ function Update-OperationalDashboardView {
                     -TimeZoneId $failureTracking.TimeZoneId),
                 $failure.Sender,
                 $failure.Subject,
+                $failure.Application,
+                $failure.SourceId,
                 $failure.Classification,
                 $failure.FailureReason,
+                $failure.ErrorCode,
+                $failure.ErrorMessage,
                 $failure.IncidentId,
                 $failure.NotificationStatus
             )
@@ -1575,8 +1579,12 @@ function Show-OperationalDashboard {
             "Processed date/time",
             "Sender",
             "Subject",
+            "Application",
+            "Source",
             "Classification",
             "Failure reason",
+            "Error code",
+            "Error message",
             "Incident reference",
             "Notification status"
         )

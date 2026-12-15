@@ -150,14 +150,18 @@ function Get-FailureEmailSafeText {
 
     param(
         [string]$Text,
-        [int]$MaximumLength = 500
+        [int]$MaximumLength = 500,
+        [switch]$PreserveIdentifier
     )
 
     if ([string]::IsNullOrWhiteSpace($Text)) {
         return ""
     }
 
-    $safeText = ConvertTo-IncidentSafeText -Text $Text
+    $safeText = ConvertTo-IncidentSafeText `
+        -Text $Text `
+        -MaximumLength $MaximumLength `
+        -PreserveIdentifier:$PreserveIdentifier
     $safeText = [regex]::Replace($safeText, "\s+", " ").Trim()
     if ($safeText.Length -gt $MaximumLength) {
         $safeText = $safeText.Substring(0, $MaximumLength)
@@ -392,6 +396,7 @@ function Add-FailureEmailRecord {
     $record = [PSCustomObject]@{
         SchemaVersion = 1
         ReliableReference = $reliableReference
+        Fingerprint = $hash
         ReceivedTime = if ($null -eq $receivedTime) {
             $null
         }
@@ -407,9 +412,28 @@ function Add-FailureEmailRecord {
         Subject = Get-FailureEmailSafeText `
             -Text ([string]$Email.Subject) `
             -MaximumLength 500
+        Application = Get-FailureEmailSafeText `
+            -Text ([string]$Email.Application) `
+            -MaximumLength 120
+        SourceId = Get-FailureEmailSafeText `
+            -Text ([string]$Email.SourceId) `
+            -MaximumLength 64
         Classification = "FAILURE"
         FailureReason = Get-FailureEmailSafeText `
             -Text ([string]$Classification.Reason) `
+            -MaximumLength 500
+        ErrorCode = Get-FailureEmailSafeText `
+            -Text ([string]$Classification.ErrorCode) `
+            -MaximumLength ([int]::MaxValue) `
+            -PreserveIdentifier
+        ErrorCategory = Get-FailureEmailSafeText `
+            -Text ([string]$Classification.ErrorCategory) `
+            -MaximumLength 120
+        ErrorMessage = Get-FailureEmailSafeText `
+            -Text ([string]$Classification.ErrorMessage) `
+            -MaximumLength 500
+        ErrorDescription = Get-FailureEmailSafeText `
+            -Text ([string]$Classification.ErrorDescription) `
             -MaximumLength 500
         MatchedFailureConditions = @($matchedFailures)
         IncidentId = Get-FailureEmailSafeText `
@@ -488,7 +512,7 @@ function Compare-FailureEmailTrackingRecord {
 }
 
 
-function Get-FailureEmailTrackingPage {
+function Get-FailureEmailTrackingPageRaw {
 
     param(
         [Parameter(Mandatory = $true)]
@@ -831,9 +855,28 @@ function Get-FailureEmailTrackingPage {
                             else {
                                 $subject
                             }
+                            Application = Get-FailureEmailSafeText `
+                                -Text ([string]$stored.Application) `
+                                -MaximumLength 120
+                            SourceId = Get-FailureEmailSafeText `
+                                -Text ([string]$stored.SourceId) `
+                                -MaximumLength 64
                             Classification = "FAILURE"
                             FailureReason = Get-FailureEmailSafeText `
                                 -Text ([string]$stored.FailureReason) `
+                                -MaximumLength 500
+                            ErrorCode = Get-FailureEmailSafeText `
+                                -Text ([string]$stored.ErrorCode) `
+                                -MaximumLength ([int]::MaxValue) `
+                                -PreserveIdentifier
+                            ErrorCategory = Get-FailureEmailSafeText `
+                                -Text ([string]$stored.ErrorCategory) `
+                                -MaximumLength 120
+                            ErrorMessage = Get-FailureEmailSafeText `
+                                -Text ([string]$stored.ErrorMessage) `
+                                -MaximumLength 500
+                            ErrorDescription = Get-FailureEmailSafeText `
+                                -Text ([string]$stored.ErrorDescription) `
                                 -MaximumLength 500
                             IncidentId = Get-FailureEmailSafeText `
                                 -Text ([string]$stored.IncidentId) `
@@ -841,6 +884,14 @@ function Get-FailureEmailTrackingPage {
                             NotificationStatus = Get-FailureEmailSafeText `
                                 -Text ([string]$stored.NotificationStatus) `
                                 -MaximumLength 80
+                            Fingerprint = if (
+                                [string]$stored.Fingerprint -match "^[A-Fa-f0-9]{64}$"
+                            ) {
+                                [string]$stored.Fingerprint
+                            }
+                            else {
+                                $null
+                            }
                             ReliableReference = $reference
                         }
                         $totalRecords++
@@ -962,6 +1013,684 @@ function Get-FailureEmailTrackingPage {
 }
 
 
+function Get-FailureEmailReevaluationHistory {
+
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$ProjectRoot
+    )
+
+    $historyRoot = Join-Path `
+        (Join-Path $ProjectRoot "reports") `
+        "email-reevaluations"
+    if (-not (Test-Path -LiteralPath $historyRoot -PathType Container)) {
+        return @()
+    }
+
+    $events = [System.Collections.Generic.List[object]]::new()
+    foreach ($file in Get-ChildItem `
+            -LiteralPath $historyRoot `
+            -Filter "r-*.json" `
+            -File `
+            -Recurse `
+            -ErrorAction Stop) {
+        try {
+            $event = Get-Content `
+                -LiteralPath $file.FullName `
+                -Raw `
+                -ErrorAction Stop |
+                ConvertFrom-Json -ErrorAction Stop
+            $timestamp = [datetimeoffset]::MinValue
+            if (
+                $null -eq $event -or
+                [int]$event.SchemaVersion -ne 1 -or
+                [string]$event.Fingerprint -notmatch "^[A-Fa-f0-9]{64}$" -or
+                -not [string]::Equals(
+                    ([string]$event.Fingerprint).Substring(0, 2),
+                    $file.Directory.Name,
+                    [System.StringComparison]::OrdinalIgnoreCase
+                ) -or
+                [string]$event.IncidentReference -notmatch "^INC-[A-F0-9]{24}$" -or
+                [string]$event.IncidentReference -ine (
+                    "INC-" + ([string]$event.Fingerprint).Substring(0, 24)
+                ) -or
+                [string]$event.PreviousClassification -notin @(
+                    "FAILURE",
+                    "SUCCESS",
+                    "UNKNOWN",
+                    "Not captured"
+                ) -or
+                [string]$event.NewClassification -notin @(
+                    "FAILURE",
+                    "SUCCESS",
+                    "UNKNOWN"
+                ) -or
+                [string]::IsNullOrWhiteSpace([string]$event.Reason) -or
+                -not [datetimeoffset]::TryParse(
+                    [string]$event.ReevaluationTimestampUtc,
+                    [System.Globalization.CultureInfo]::InvariantCulture,
+                    [System.Globalization.DateTimeStyles]::AssumeUniversal,
+                    [ref]$timestamp
+                )
+            ) {
+                throw [System.IO.InvalidDataException]::new(
+                    "The re-evaluation audit entry has an invalid structure."
+                )
+            }
+            if ([string]$event.NewClassification -eq "FAILURE") {
+                if (
+                    $null -eq $event.FailureRecord -or
+                    [string]$event.FailureRecord.Classification -cne "FAILURE" -or
+                    [string]$event.FailureRecord.Fingerprint -ine
+                        [string]$event.Fingerprint -or
+                    [string]$event.FailureRecord.IncidentId -ine
+                        [string]$event.IncidentReference -or
+                    [string]$event.FailureRecord.ReliableReference -ine (
+                        "MAIL-" + ([string]$event.Fingerprint).Substring(0, 24)
+                    ) -or
+                    [string]$event.FailureRecord.ReceivedTime -ne
+                        [string]$event.OriginalReceivedTime
+                ) {
+                    throw [System.IO.InvalidDataException]::new(
+                        "The re-evaluation failure snapshot is invalid."
+                    )
+                }
+            }
+            elseif ($null -ne $event.FailureRecord) {
+                throw [System.IO.InvalidDataException]::new(
+                    "A non-failure re-evaluation cannot contain an active failure snapshot."
+                )
+            }
+
+            $events.Add([PSCustomObject]@{
+                Event = $event
+                Path = $file.FullName
+                Timestamp = $timestamp.ToUniversalTime()
+            })
+        }
+        catch {
+            throw [System.IO.InvalidDataException]::new(
+                "A re-evaluation audit record is unreadable or invalid; active failure data was not refreshed.",
+                $_.Exception
+            )
+        }
+    }
+    return @(
+        $events.ToArray() |
+            Sort-Object Timestamp, Path
+    )
+}
+
+
+function Get-LatestFailureEmailReevaluations {
+
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$ProjectRoot
+    )
+
+    $latestByFingerprint =
+        [System.Collections.Generic.Dictionary[string, object]]::new(
+            [System.StringComparer]::OrdinalIgnoreCase
+        )
+    foreach ($entry in Get-FailureEmailReevaluationHistory `
+            -ProjectRoot $ProjectRoot) {
+        $fingerprint = [string]$entry.Event.Fingerprint
+        $latest = $latestByFingerprint[$fingerprint]
+        if (
+            $null -eq $latest -or
+            $entry.Timestamp -gt $latest.Timestamp -or
+            (
+                $entry.Timestamp -eq $latest.Timestamp -and
+                [string]::CompareOrdinal(
+                    [string]$entry.Path,
+                    [string]$latest.Path
+                ) -gt 0
+            )
+        ) {
+            $latestByFingerprint[$fingerprint] = $entry
+        }
+    }
+    return $latestByFingerprint
+}
+
+
+function Get-FailureEmailPreviousClassification {
+
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$ProjectRoot,
+
+        [Parameter(Mandatory = $true)]
+        [ValidatePattern("^[A-Fa-f0-9]{64}$")]
+        [string]$Fingerprint
+    )
+
+    $latest = Get-LatestFailureEmailReevaluations -ProjectRoot $ProjectRoot
+    if ($latest.ContainsKey($Fingerprint)) {
+        $event = $latest[$Fingerprint].Event
+        return [PSCustomObject]@{
+            Classification = [string]$event.NewClassification
+            NotificationStatus = if ($null -ne $event.FailureRecord) {
+                [string]$event.FailureRecord.NotificationStatus
+            }
+            else {
+                "Unavailable"
+            }
+        }
+    }
+
+    $existing = Get-FailureEmailTrackingPageRaw `
+        -ProjectRoot $ProjectRoot `
+        -NoDateFilter `
+        -AllMatching
+    $record = @(
+        $existing.Records |
+            Where-Object {
+                [string]$_.Fingerprint -ieq $Fingerprint
+            }
+    ) | Select-Object -First 1
+    if ($null -ne $record) {
+        return [PSCustomObject]@{
+            Classification = "FAILURE"
+            NotificationStatus = [string]$record.NotificationStatus
+        }
+    }
+    return [PSCustomObject]@{
+        Classification = "Not captured"
+        NotificationStatus = "Unavailable"
+    }
+}
+
+
+function New-FailureEmailReevaluationFailureRecord {
+
+    param(
+        [Parameter(Mandatory = $true)]
+        $Email,
+
+        [Parameter(Mandatory = $true)]
+        $Classification,
+
+        [Parameter(Mandatory = $true)]
+        [string]$NotificationStatus,
+
+        [Parameter(Mandatory = $true)]
+        [string]$IncidentReference,
+
+        [Parameter(Mandatory = $true)]
+        [string]$Fingerprint,
+
+        [Parameter(Mandatory = $true)]
+        [string]$ProjectRoot,
+
+        [Parameter(Mandatory = $true)]
+        [datetimeoffset]$ReevaluationTimestamp
+    )
+
+    $configuration = Get-FailureEmailTrackingConfiguration `
+        -ProjectRoot $ProjectRoot
+    $receivedTime = $null
+    $receivedTimeStatus = "Missing"
+    if ($null -ne $Email.PSObject.Properties["ReceivedTime"]) {
+        $receivedTime = ConvertTo-FailureEmailTimestamp `
+            -Value $Email.ReceivedTime
+        $receivedTimeStatus = if ($null -eq $receivedTime) {
+            "Invalid"
+        }
+        else {
+            "Available"
+        }
+    }
+
+    $senderName = Get-FailureEmailSafeText `
+        -Text ([string]$Email.SenderName) `
+        -MaximumLength 200
+    $senderAddress = "[REDACTED]"
+    if ($configuration.ExposeSenderEmailAddress) {
+        $candidateAddress = ([string]$Email.SenderEmailAddress).Trim()
+        if (
+            $candidateAddress.Length -le 320 -and
+            $candidateAddress -match
+                '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
+        ) {
+            $senderAddress = $candidateAddress
+        }
+        else {
+            $senderAddress = "Not available"
+        }
+    }
+    if (
+        $configuration.ExposeSenderEmailAddress -and
+        $senderAddress -notin @("[REDACTED]", "Not available")
+    ) {
+        $senderName += " <$senderAddress>"
+    }
+
+    return [PSCustomObject]@{
+        ReceivedTime = if ($null -eq $receivedTime) {
+            $null
+        }
+        else {
+            $receivedTime.ToUniversalTime().ToString("o")
+        }
+        ReceivedTimeStatus = $receivedTimeStatus
+        ProcessedAt = $ReevaluationTimestamp.ToUniversalTime().ToString("o")
+        Sender = if ([string]::IsNullOrWhiteSpace($senderName)) {
+            "Not available"
+        }
+        else {
+            $senderName
+        }
+        Subject = Get-FailureEmailSafeText `
+            -Text ([string]$Email.Subject) `
+            -MaximumLength 500
+        Application = Get-FailureEmailSafeText `
+            -Text ([string]$Email.Application) `
+            -MaximumLength 120
+        SourceId = Get-FailureEmailSafeText `
+            -Text ([string]$Email.SourceId) `
+            -MaximumLength 64
+        Classification = "FAILURE"
+        FailureReason = Get-FailureEmailSafeText `
+            -Text ([string]$Classification.Reason) `
+            -MaximumLength 500
+        ErrorCode = Get-FailureEmailSafeText `
+            -Text ([string]$Classification.ErrorCode) `
+            -MaximumLength ([int]::MaxValue) `
+            -PreserveIdentifier
+        ErrorCategory = Get-FailureEmailSafeText `
+            -Text ([string]$Classification.ErrorCategory) `
+            -MaximumLength 120
+        ErrorMessage = Get-FailureEmailSafeText `
+            -Text ([string]$Classification.ErrorMessage) `
+            -MaximumLength 500
+        ErrorDescription = Get-FailureEmailSafeText `
+            -Text ([string]$Classification.ErrorDescription) `
+            -MaximumLength 500
+        IncidentId = $IncidentReference
+        NotificationStatus = Get-FailureEmailSafeText `
+            -Text $NotificationStatus `
+            -MaximumLength 80
+        Fingerprint = $Fingerprint.ToUpperInvariant()
+        ReliableReference = "MAIL-" + $Fingerprint.Substring(0, 24).ToUpperInvariant()
+    }
+}
+
+
+function Write-FailureEmailReevaluation {
+
+    param(
+        [Parameter(Mandatory = $true)]
+        $Email,
+
+        [Parameter(Mandatory = $true)]
+        $Classification,
+
+        [Parameter(Mandatory = $true)]
+        [string]$Identifier,
+
+        [Parameter(Mandatory = $true)]
+        [ValidatePattern("^[A-Fa-f0-9]{64}$")]
+        [string]$Fingerprint,
+
+        [Parameter(Mandatory = $true)]
+        [string]$IncidentReference,
+
+        [Parameter(Mandatory = $true)]
+        [ValidateSet("FAILURE", "SUCCESS", "UNKNOWN", "Not captured")]
+        [string]$PreviousClassification,
+
+        [Parameter(Mandatory = $true)]
+        [string]$Reason,
+
+        [Parameter(Mandatory = $true)]
+        [string]$ProjectRoot,
+
+        [Parameter(Mandatory = $true)]
+        [datetimeoffset]$ReevaluationTimestamp,
+
+        [string]$NotificationStatus = "Unavailable"
+    )
+
+    if ([string]$Classification.Status -notin @("FAILURE", "SUCCESS", "UNKNOWN")) {
+        throw [System.IO.InvalidDataException]::new(
+            "The re-evaluation classification is invalid."
+        )
+    }
+    if (
+        (Get-EmailIdentifierFingerprint -Identifier $Identifier) -ine
+            $Fingerprint -or
+        (Get-IncidentReference -IncidentIdentifier $Identifier) -ine
+            $IncidentReference
+    ) {
+        throw [System.IO.InvalidDataException]::new(
+            "The re-evaluation identity does not match its requested fingerprint."
+        )
+    }
+    if ([string]::IsNullOrWhiteSpace($Reason)) {
+        throw [System.ArgumentException]::new(
+            "A reason is required for explicit email re-evaluation."
+        )
+    }
+
+    $failureRecord = $null
+    if ([string]$Classification.Status -eq "FAILURE") {
+        $failureRecord = New-FailureEmailReevaluationFailureRecord `
+            -Email $Email `
+            -Classification $Classification `
+            -NotificationStatus $NotificationStatus `
+            -IncidentReference $IncidentReference `
+            -Fingerprint $Fingerprint `
+            -ProjectRoot $ProjectRoot `
+            -ReevaluationTimestamp $ReevaluationTimestamp
+    }
+    $receivedTime = $null
+    if ($null -ne $Email.PSObject.Properties["ReceivedTime"]) {
+        $parsedReceivedTime = ConvertTo-FailureEmailTimestamp `
+            -Value $Email.ReceivedTime
+        if ($null -ne $parsedReceivedTime) {
+            $receivedTime = $parsedReceivedTime.ToUniversalTime().ToString("o")
+        }
+    }
+    $event = [PSCustomObject]@{
+        SchemaVersion = 1
+        Fingerprint = $Fingerprint.ToUpperInvariant()
+        IncidentReference = $IncidentReference
+        ReevaluationTimestampUtc = $ReevaluationTimestamp.ToUniversalTime().ToString("o")
+        PreviousClassification = $PreviousClassification
+        NewClassification = [string]$Classification.Status
+        Reason = Get-FailureEmailSafeText -Text $Reason -MaximumLength 500
+        OriginalReceivedTime = $receivedTime
+        FailureRecord = $failureRecord
+    }
+
+    $directory = Join-Path `
+        (Join-Path `
+            (Join-Path $ProjectRoot "reports") `
+            "email-reevaluations") `
+        $Fingerprint.Substring(0, 2).ToUpperInvariant()
+    if (-not (Test-Path -LiteralPath $directory -PathType Container)) {
+        [System.IO.Directory]::CreateDirectory($directory) |
+            Out-Null
+    }
+    $suffix = $ReevaluationTimestamp.ToUniversalTime().ToString(
+        "yyyyMMddTHHmmssfffffffZ",
+        [System.Globalization.CultureInfo]::InvariantCulture
+    ) + "-" + [guid]::NewGuid().ToString("N")
+    $path = Join-Path $directory ("r-" + $suffix + ".json")
+    $temporaryPath = $path + ".tmp"
+    try {
+        [System.IO.File]::WriteAllText(
+            $temporaryPath,
+            (ConvertTo-Json -InputObject $event -Depth 8),
+            [System.Text.UTF8Encoding]::new($false)
+        )
+        [System.IO.File]::Move($temporaryPath, $path)
+    }
+    catch {
+        if (Test-Path -LiteralPath $temporaryPath -PathType Leaf) {
+            Remove-Item -LiteralPath $temporaryPath -Force
+        }
+        throw [System.IO.IOException]::new(
+            "Unable to persist the re-evaluation audit record.",
+            $_.Exception
+        )
+    }
+    return [PSCustomObject]@{
+        Event = $event
+        Path = $path
+    }
+}
+
+
+function Get-FailureEmailTrackingPage {
+
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$ProjectRoot,
+        [datetime]$StartDate = [datetime]::MinValue,
+        [datetime]$EndDate = [datetime]::MaxValue,
+        [string]$SenderFilter = "",
+        [string]$SubjectSearch = "",
+        [ValidateSet("All", "FAILURE")]
+        [string]$ClassificationFilter = "All",
+        [ValidateSet("NewestFirst", "OldestFirst")]
+        [string]$SortOrder = "NewestFirst",
+        [ValidateRange(1, 500)]
+        [int]$PageNumber = 1,
+        [switch]$NoDateFilter,
+        [switch]$AllMatching
+    )
+
+    $historyRoot = Join-Path `
+        (Join-Path $ProjectRoot "reports") `
+        "email-reevaluations"
+    if (-not (Test-Path -LiteralPath $historyRoot -PathType Container)) {
+        return Get-FailureEmailTrackingPageRaw `
+            -ProjectRoot $ProjectRoot `
+            -StartDate $StartDate `
+            -EndDate $EndDate `
+            -SenderFilter $SenderFilter `
+            -SubjectSearch $SubjectSearch `
+            -ClassificationFilter $ClassificationFilter `
+            -SortOrder $SortOrder `
+            -PageNumber $PageNumber `
+            -NoDateFilter:$NoDateFilter `
+            -AllMatching:$AllMatching
+    }
+
+    $latestReevaluations = Get-LatestFailureEmailReevaluations `
+        -ProjectRoot $ProjectRoot
+    if ($latestReevaluations.Count -eq 0) {
+        return Get-FailureEmailTrackingPageRaw `
+            -ProjectRoot $ProjectRoot `
+            -StartDate $StartDate `
+            -EndDate $EndDate `
+            -SenderFilter $SenderFilter `
+            -SubjectSearch $SubjectSearch `
+            -ClassificationFilter $ClassificationFilter `
+            -SortOrder $SortOrder `
+            -PageNumber $PageNumber `
+            -NoDateFilter:$NoDateFilter `
+            -AllMatching:$AllMatching
+    }
+
+    $page = Get-FailureEmailTrackingPageRaw `
+        -ProjectRoot $ProjectRoot `
+        -StartDate $StartDate `
+        -EndDate $EndDate `
+        -SenderFilter $SenderFilter `
+        -SubjectSearch $SubjectSearch `
+        -ClassificationFilter $ClassificationFilter `
+        -SortOrder $SortOrder `
+        -PageNumber 1 `
+        -NoDateFilter:$NoDateFilter `
+        -AllMatching
+    if ($page.Availability -notin @("Available", "Unavailable")) {
+        return $page
+    }
+    if ([int]$page.PageSize -lt 1) {
+        return $page
+    }
+
+    $configuration = Get-FailureEmailTrackingConfiguration `
+        -ProjectRoot $ProjectRoot
+    $timeZone = Get-FailureEmailDisplayTimeZone -Configuration $configuration
+    $activeRecords =
+        [System.Collections.Generic.Dictionary[string, object]]::new(
+            [System.StringComparer]::OrdinalIgnoreCase
+        )
+    foreach ($record in @($page.Records)) {
+        $fingerprint = [string]$record.Fingerprint
+        if ([string]::IsNullOrWhiteSpace($fingerprint)) {
+            continue
+        }
+        if (-not $latestReevaluations.ContainsKey($fingerprint)) {
+            $record | Add-Member `
+                -MemberType NoteProperty `
+                -Name "ReliableReference" `
+                -Value ("MAIL-" + $fingerprint.Substring(0, 24).ToUpperInvariant()) `
+                -Force
+            $activeRecords[$fingerprint] = $record
+        }
+    }
+
+    foreach ($fingerprint in $latestReevaluations.Keys) {
+        $event = $latestReevaluations[$fingerprint].Event
+        if ([string]$event.NewClassification -ne "FAILURE") {
+            $null = $activeRecords.Remove($fingerprint)
+            continue
+        }
+        $failureRecord = $event.FailureRecord
+        if (
+            -not [string]::IsNullOrWhiteSpace($SenderFilter) -and
+            ([string]$failureRecord.Sender).IndexOf(
+                $SenderFilter,
+                [System.StringComparison]::OrdinalIgnoreCase
+            ) -lt 0
+        ) {
+            $null = $activeRecords.Remove($fingerprint)
+            continue
+        }
+        if (
+            -not [string]::IsNullOrWhiteSpace($SubjectSearch) -and
+            ([string]$failureRecord.Subject).IndexOf(
+                $SubjectSearch,
+                [System.StringComparison]::OrdinalIgnoreCase
+            ) -lt 0
+        ) {
+            $null = $activeRecords.Remove($fingerprint)
+            continue
+        }
+
+        $receivedTime = ConvertTo-FailureEmailTimestamp `
+            -Value $failureRecord.ReceivedTime
+        $dateFilterEnabled = (
+            -not $NoDateFilter -and
+            (
+                $StartDate -ne [datetime]::MinValue -or
+                $EndDate -ne [datetime]::MaxValue
+            )
+        )
+        if (-not $NoDateFilter -and -not $dateFilterEnabled) {
+            $endLocal = [System.TimeZoneInfo]::ConvertTime(
+                [datetimeoffset]::Now,
+                $timeZone
+            ).Date
+            $StartDate = $endLocal.AddDays(-29)
+            $EndDate = $endLocal
+            $dateFilterEnabled = $true
+        }
+        elseif ($dateFilterEnabled -and $StartDate -eq [datetime]::MinValue) {
+            $StartDate = $EndDate.Date.AddDays(-29)
+        }
+        elseif ($dateFilterEnabled -and $EndDate -eq [datetime]::MaxValue) {
+            $EndDate = [System.TimeZoneInfo]::ConvertTime(
+                [datetimeoffset]::Now,
+                $timeZone
+            ).Date
+        }
+        if ($dateFilterEnabled) {
+            if ($null -eq $receivedTime) {
+                $null = $activeRecords.Remove($fingerprint)
+                continue
+            }
+            $localReceivedTime = [System.TimeZoneInfo]::ConvertTime(
+                $receivedTime,
+                $timeZone
+            )
+            if (
+                $localReceivedTime.Date -lt $StartDate.Date -or
+                $localReceivedTime.Date -gt $EndDate.Date
+            ) {
+                $null = $activeRecords.Remove($fingerprint)
+                continue
+            }
+        }
+        $activeRecords[$fingerprint] = $failureRecord
+    }
+
+    $orderedRecords = [System.Collections.Generic.List[object]]::new()
+    foreach ($record in $activeRecords.Values) {
+        $insertAt = 0
+        $upperBound = $orderedRecords.Count
+        while ($insertAt -lt $upperBound) {
+            $middle = [int][Math]::Floor(($insertAt + $upperBound) / 2)
+            if ((Compare-FailureEmailTrackingRecord `
+                        -Left $record `
+                        -Right $orderedRecords[$middle] `
+                        -SortOrder $SortOrder) -lt 0) {
+                $upperBound = $middle
+            }
+            else {
+                $insertAt = $middle + 1
+            }
+        }
+        $orderedRecords.Insert($insertAt, $record)
+    }
+    if ($orderedRecords.Count -gt 50000) {
+        throw [System.InvalidOperationException]::new(
+            "The active failure projection exceeds the 50000-record safety limit."
+        )
+    }
+
+    $pageSize = [int]$page.PageSize
+    if ($pageSize -lt 1) {
+        $pageSize = [int]$configuration.PageSize
+    }
+    $totalRecords = $orderedRecords.Count
+    $pageCount = if ($totalRecords -eq 0) {
+        0
+    }
+    else {
+        [int][Math]::Ceiling($totalRecords / [double]$pageSize)
+    }
+    $maximumPageNumber = [int][Math]::Max(
+        1,
+        [Math]::Floor(50000 / [double]$pageSize)
+    )
+    if ($PageNumber -gt $maximumPageNumber) {
+        $page.Availability = "InvalidFilter"
+        $page.Records = @()
+        $page.TotalRecords = $null
+        $page.PageCount = $null
+        $page.MaximumPageNumber = $maximumPageNumber
+        return $page
+    }
+    $pageRecords = if ($AllMatching) {
+        @($orderedRecords.ToArray())
+    }
+    else {
+        @(
+            $orderedRecords |
+                Select-Object -Skip (($PageNumber - 1) * $pageSize) `
+                    -First $pageSize
+        )
+    }
+    foreach ($record in $pageRecords) {
+        $record.PSObject.Properties.Remove("ReliableReference")
+    }
+
+    $page.Availability = if (
+        $page.Availability -eq "Unavailable" -and
+        $latestReevaluations.Count -gt 0
+    ) {
+        "Available"
+    }
+    else {
+        $page.Availability
+    }
+    $page.Records = @($pageRecords)
+    $page.TotalRecords = $totalRecords
+    $page.PageNumber = $PageNumber
+    $page.PageSize = $pageSize
+    $page.PageCount = $pageCount
+    $page.MaximumPageNumber = $maximumPageNumber
+    return $page
+}
+
+
 function Export-FailureEmailTrackingCsv {
 
     param(
@@ -1041,8 +1770,14 @@ function Export-FailureEmailTrackingCsv {
                 ProcessedAt = $processedLocal
                 Sender = $record.Sender
                 Subject = $record.Subject
+                Application = $record.Application
+                SourceId = $record.SourceId
                 Classification = $record.Classification
                 FailureReason = $record.FailureReason
+                ErrorCode = $record.ErrorCode
+                ErrorCategory = $record.ErrorCategory
+                ErrorMessage = $record.ErrorMessage
+                ErrorDescription = $record.ErrorDescription
                 IncidentId = $record.IncidentId
                 NotificationStatus = $record.NotificationStatus
             }

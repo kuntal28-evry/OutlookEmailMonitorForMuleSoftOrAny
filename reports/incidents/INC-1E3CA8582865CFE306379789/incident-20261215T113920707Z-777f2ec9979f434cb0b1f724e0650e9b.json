@@ -1,0 +1,58 @@
+{
+    "SchemaVersion":  2,
+    "IncidentReference":  "INC-1E3CA8582865CFE306379789",
+    "DetectionTimestampUtc":  "2026-12-15T11:39:20.6416140Z",
+    "ConfirmedFacts":  {
+                           "DeterministicClassification":  "FAILURE",
+                           "ClassificationReason":  "An explicit final failure condition matched.",
+                           "MatchedFailureConditions":  [
+                                                            "Client Error",
+                                                            "FAILURE",
+                                                            "FAILED",
+                                                            "ERROR",
+                                                            "ABORTED"
+                                                        ],
+                           "RecoveryInformation":  null,
+                           "NotificationGenerationStatus":  "Generated",
+                           "Application":  "CustomerSync",
+                           "Environment":  "TEST",
+                           "JobName":  "Synthetic Batch Sync",
+                           "FlowName":  "RateLimitCheck",
+                           "Status":  "FAILURE",
+                           "ErrorCode":  "429",
+                           "ErrorCategory":  "Client Error",
+                           "ErrorMessage":  "Synthetic request limit was reached.",
+                           "ErrorDescription":  "Test case for a rate-limited response."
+                       },
+    "AIAdvisories":  {
+                         "Interpretation":  null,
+                         "FailureAnalysis":  null,
+                         "FailurePatternAnalysis":  {
+                                                        "AnalysisStatus":  "DISABLED",
+                                                        "WindowDays":  30,
+                                                        "MinimumOccurrences":  2,
+                                                        "SimilarityThreshold":  0.6,
+                                                        "HistoricalRecordsUsed":  0,
+                                                        "InvalidRecordsIgnored":  0,
+                                                        "Patterns":  [
+
+                                                                     ],
+                                                        "DeterministicSummary":  "Pattern analysis is disabled by configuration.",
+                                                        "AIAdvisory":  null,
+                                                        "HumanReviewRequired":  true
+                                                    }
+                     },
+    "HumanReviewStatus":  "Required",
+    "RecommendedInvestigationSteps":  [
+
+                                      ],
+    "LifecycleState":  "Detected",
+    "ReportGeneratedAtUtc":  "2026-12-15T11:39:20.7079081Z",
+    "UnavailableInformation":  [
+                                   "Raw email text, sender addresses, identifiers and quoted AI evidence are omitted for privacy.",
+                                   "No AI interpretation was attached to this incident.",
+                                   "AI failure analysis was unavailable, disabled, or failed.",
+                                   "Failure-pattern analysis status: DISABLED.",
+                                   "No deterministic recovery condition was matched; recovery outcome is unavailable."
+                               ]
+}

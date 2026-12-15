@@ -1,0 +1,58 @@
+{
+    "SchemaVersion":  2,
+    "IncidentReference":  "INC-22441594D83CFD07075C1B3C",
+    "DetectionTimestampUtc":  "2026-12-15T11:39:19.7245525Z",
+    "ConfirmedFacts":  {
+                           "DeterministicClassification":  "FAILURE",
+                           "ClassificationReason":  "An explicit final failure condition matched.",
+                           "MatchedFailureConditions":  [
+                                                            "Client Error",
+                                                            "FAILURE",
+                                                            "FAILED",
+                                                            "ERROR",
+                                                            "ABORTED"
+                                                        ],
+                           "RecoveryInformation":  null,
+                           "NotificationGenerationStatus":  "Generated",
+                           "Application":  "CustomerSync",
+                           "Environment":  "TEST",
+                           "JobName":  "Synthetic Profile Sync",
+                           "FlowName":  "PermissionCheck",
+                           "Status":  "FAILURE",
+                           "ErrorCode":  "403",
+                           "ErrorCategory":  "Client Error",
+                           "ErrorMessage":  "Synthetic permission check was denied.",
+                           "ErrorDescription":  "Test case for a forbidden response."
+                       },
+    "AIAdvisories":  {
+                         "Interpretation":  null,
+                         "FailureAnalysis":  null,
+                         "FailurePatternAnalysis":  {
+                                                        "AnalysisStatus":  "DISABLED",
+                                                        "WindowDays":  30,
+                                                        "MinimumOccurrences":  2,
+                                                        "SimilarityThreshold":  0.6,
+                                                        "HistoricalRecordsUsed":  0,
+                                                        "InvalidRecordsIgnored":  0,
+                                                        "Patterns":  [
+
+                                                                     ],
+                                                        "DeterministicSummary":  "Pattern analysis is disabled by configuration.",
+                                                        "AIAdvisory":  null,
+                                                        "HumanReviewRequired":  true
+                                                    }
+                     },
+    "HumanReviewStatus":  "Required",
+    "RecommendedInvestigationSteps":  [
+
+                                      ],
+    "LifecycleState":  "Detected",
+    "ReportGeneratedAtUtc":  "2026-12-15T11:39:19.7663296Z",
+    "UnavailableInformation":  [
+                                   "Raw email text, sender addresses, identifiers and quoted AI evidence are omitted for privacy.",
+                                   "No AI interpretation was attached to this incident.",
+                                   "AI failure analysis was unavailable, disabled, or failed.",
+                                   "Failure-pattern analysis status: DISABLED.",
+                                   "No deterministic recovery condition was matched; recovery outcome is unavailable."
+                               ]
+}

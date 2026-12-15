@@ -45,7 +45,8 @@ function Get-OutlookEmailBatch {
     param(
         $Context,
         [int]$Offset,
-        [int]$Limit
+        [int]$Limit,
+        [switch]$MetadataOnly
     )
 
     if ($script:interruptOnce -and $Offset -eq $script:interruptOffset) {

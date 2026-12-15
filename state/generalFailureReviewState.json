@@ -1,0 +1,23 @@
+{
+    "SchemaVersion":  1,
+    "ActionToken":  "52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6",
+    "ConfiguredReviewerName":  "k",
+    "Records":  [
+                    {
+                        "IncidentReference":  "INC-938F21B22C737E0BE0B9B31E",
+                        "Fingerprint":  "04B701E7117251DA9F633C542E0963EF7E767734C60B88B0C41EC66C27B78D46",
+                        "OriginalReceivedTime":  "2026-12-11T15:41:10.6120000+00:00",
+                        "ReviewStatus":  "Reviewed",
+                        "ReviewerName":  "k",
+                        "ReviewedAt":  "2026-12-13T21:56:17.5894496+05:30"
+                    },
+                    {
+                        "IncidentReference":  "INC-99D27D70E1032B85CB58344C",
+                        "Fingerprint":  "D47BA50D6ABDA676B675176B026B35D61282D0A4E92C2206332CA499D39D71F2",
+                        "OriginalReceivedTime":  "2026-12-12T16:29:12.7190000+00:00",
+                        "ReviewStatus":  "Reviewed",
+                        "ReviewerName":  "k",
+                        "ReviewedAt":  "2026-12-13T23:21:57.0574818+05:30"
+                    }
+                ]
+}

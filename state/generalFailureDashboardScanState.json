@@ -1,0 +1,13 @@
+{
+    "SchemaVersion":  1,
+    "Status":  "Succeeded",
+    "LastAttemptAt":  "2026-12-15T11:38:56.0914746+00:00",
+    "LastSuccessfulScanAt":  "2026-12-15T11:38:56.0914746+00:00",
+    "LastError":  "",
+    "Processed":  10,
+    "Failures":  17,
+    "MuleSoftFailures":  7,
+    "DuplicatesSkipped":  33,
+    "ProcessingErrors":  0,
+    "OutOfWindowSkipped":  2318
+}

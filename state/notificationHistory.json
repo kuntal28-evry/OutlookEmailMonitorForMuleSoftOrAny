@@ -23,6 +23,118 @@
                               "updatedAt":  "2026-12-12T10:07:17.4103992Z",
                               "templateId":  "TEMPLATE001",
                               "reason":  "A configured failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFN=ztP5SMOLftxqm3mqEo+0onvfkh0NpNZFBNH9b-+wLKg@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-12T16:47:13.1150660Z",
+                              "updatedAt":  "2026-12-12T16:47:13.1150660Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "A configured failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFNnVerV2JpGtfAZH2nL=qob=FGWf-k3WLZ-oqMuaYU5L3g@mail.gmail.com\u003e",
+                              "status":  "Suppressed as duplicate",
+                              "generatedAt":  null,
+                              "updatedAt":  "2026-12-14T08:02:19.0310253Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "An explicit final failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFN=-7Zuj1dUGoeAJLBiFvaR1yMiijdJCVQ64Y5Ut1pa18A@mail.gmail.com\u003e",
+                              "status":  "Suppressed as duplicate",
+                              "generatedAt":  null,
+                              "updatedAt":  "2026-12-14T08:02:19.7749663Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "An explicit final failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFNkvP-5XcPD03H-vnxx5699-XoDfQu0dEfQ0X1dEDhHx0Q@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-15T11:29:38.4412994Z",
+                              "updatedAt":  "2026-12-15T11:29:38.4412994Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "An explicit final failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFNmJi+8CgC88_Po9CBh+Wp_-4rM-NArgAh7W3GWSkVhqkg@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-15T11:39:18.4146340Z",
+                              "updatedAt":  "2026-12-15T11:39:18.4146340Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "An explicit final failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFNnSUL0KyS331dAmKYWjuCXyuRPxX=hMxoRmUOo4hs298g@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-15T11:39:18.8456053Z",
+                              "updatedAt":  "2026-12-15T11:39:18.8456053Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "An explicit final failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFNkBV4XGvqW3R9wT=XYEXvY_cycq_V3X+PuSk3ErJgv25w@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-15T11:39:19.7436118Z",
+                              "updatedAt":  "2026-12-15T11:39:19.7436118Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "An explicit final failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFN=1f7Ggi-cG+KK7AxVpPy8qUaHEh6OKEOm1PRu+BXAUdA@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-15T11:39:20.0278539Z",
+                              "updatedAt":  "2026-12-15T11:39:20.0278539Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "An explicit final failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFN=PXOb1x4Kb25hB+RWyk5Dz3sKJ1RBCg3dYhO1-Z_jWKA@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-15T11:39:20.2249935Z",
+                              "updatedAt":  "2026-12-15T11:39:20.2249935Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "An explicit final failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFNn3g7Q+6W5GV++SqfpWiFPBWMu8h1jULyX+bLuqHiaVmA@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-15T11:39:20.4609783Z",
+                              "updatedAt":  "2026-12-15T11:39:20.4609783Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "An explicit final failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFNmzhccUass3WZZ-gN+4HSic6J2eGPRD7ZDuGjXJOPBPSg@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-15T11:39:20.6921686Z",
+                              "updatedAt":  "2026-12-15T11:39:20.6921686Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "An explicit final failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFNk10B+ff1mKcsOcJuJOM28F=6J6UYJTiext3BN6+A2cKg@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-15T11:39:20.9094228Z",
+                              "updatedAt":  "2026-12-15T11:39:20.9094228Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "An explicit final failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFN=N2072WPXT6zKpDrTJ2zyd66xFmQ0zmQdJeAfiK--T_w@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-15T11:39:21.1082724Z",
+                              "updatedAt":  "2026-12-15T11:39:21.1082724Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "An explicit final failure condition matched."
+                          },
+                          {
+                              "identifier":  "InternetMessageId:\u003cCAG7hFN=QzdTZ1e=MFRcbiOJ7=SyM_FctVe3bAiXe1hFEDpHixQ@mail.gmail.com\u003e",
+                              "status":  "Generated",
+                              "generatedAt":  "2026-12-15T11:39:21.3246299Z",
+                              "updatedAt":  "2026-12-15T11:39:21.3246299Z",
+                              "templateId":  "TEMPLATE001",
+                              "reason":  "An explicit final failure condition matched."
                           }
                       ]
 }

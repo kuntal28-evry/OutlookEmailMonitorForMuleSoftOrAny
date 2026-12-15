@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "fieldSets": [],
+  "emailTypes": [],
+  "rules": [
+    {
+      "id": "bug-subject-detection",
+      "name": "BUG subject from configured sender",
+      "type": "detection",
+      "enabled": true,
+      "priority": 100,
+      "sourceIds": ["bug-mail"],
+      "conditions": {
+        "all": [
+          {
+            "field": "subject",
+            "operator": "contains",
+            "value": "BUG"
+          }
+        ]
+      },
+      "outcome": "UNKNOWN",
+      "reason": "Configured BUG subject condition detected; classification is not configured."
+    },
+    {
+      "id": "customer-sync-ordinary-failure",
+      "name": "CustomerSync ordinary failure",
+      "type": "classification",
+      "classificationGroup": "ordinary",
+      "enabled": true,
+      "priority": 100,
+      "sourceIds": ["customer-sync"],
+      "conditions": {
+        "any": [
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Execution Status: FAILED"},
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Job execution failed"},
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Job failed"},
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Database connection failure"},
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Retry failed"},
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Retry attempt failed"},
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "All retry attempts failed"}
+        ]
+      },
+      "outcome": "FAILURE",
+      "reason": "A configured failure condition matched."
+    },
+    {
+      "id": "customer-sync-ordinary-success",
+      "name": "CustomerSync ordinary success",
+      "type": "classification",
+      "classificationGroup": "ordinary",
+      "enabled": true,
+      "priority": 100,
+      "sourceIds": ["customer-sync"],
+      "conditions": {
+        "any": [
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Execution Status: SUCCESS"},
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Job completed successfully"}
+        ]
+      },
+      "outcome": "SUCCESS",
+      "reason": "A configured success condition matched."
+    },
+    {
+      "id": "customer-sync-http-status-failure",
+      "name": "CustomerSync HTTP client or server error",
+      "type": "classification",
+      "classificationGroup": "ordinary",
+      "enabled": true,
+      "priority": 100,
+      "sourceIds": ["customer-sync"],
+      "conditions": {
+        "any": [
+          {"field": "body.fields.ErrorCodeCategory", "operator": "equals", "value": "Client Error"},
+          {"field": "body.fields.ErrorCodeCategory", "operator": "equals", "value": "Server Error"}
+        ]
+      },
+      "outcome": "FAILURE",
+      "reason": "An explicitly labelled HTTP client or server error status was captured."
+    },
+    {
+      "id": "customer-sync-recovery",
+      "name": "CustomerSync recovery or retry",
+      "type": "classification",
+      "classificationGroup": "recovery",
+      "enabled": true,
+      "priority": 200,
+      "sourceIds": ["customer-sync"],
+      "conditions": {
+        "any": [
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Retry succeeded"},
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Retry successful"},
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Job recovered"},
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Recovered successfully"},
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Recovery completed"}
+        ]
+      },
+      "outcome": "UNKNOWN",
+      "reason": "Recovery was mentioned, but final execution status is not confirmed."
+    },
+    {
+      "id": "customer-sync-final-success",
+      "name": "CustomerSync explicit final success",
+      "type": "classification",
+      "classificationGroup": "final",
+      "enabled": true,
+      "priority": 300,
+      "sourceIds": ["customer-sync"],
+      "conditions": {
+        "any": [
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Final Status: SUCCESS"},
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Final Job Status: SUCCESS"}
+        ]
+      },
+      "outcome": "SUCCESS",
+      "reason": "An explicit final success condition matched."
+    },
+    {
+      "id": "customer-sync-final-failure",
+      "name": "CustomerSync explicit final failure",
+      "type": "classification",
+      "classificationGroup": "final",
+      "enabled": true,
+      "priority": 300,
+      "sourceIds": ["customer-sync"],
+      "conditions": {
+        "any": [
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Final Status: FAILED"},
+          {"field": "email.content", "operator": "containsIgnoringNegation", "value": "Final Job Status: FAILED"}
+        ]
+      },
+      "outcome": "FAILURE",
+      "reason": "An explicit final failure condition matched."
+    },
+    {
+      "id": "customer-sync-explicit-failure-status",
+      "name": "CustomerSync explicit failure status",
+      "type": "classification",
+      "classificationGroup": "final",
+      "enabled": true,
+      "priority": 300,
+      "sourceIds": ["customer-sync"],
+      "conditions": {
+        "any": [
+          {"field": "body.fields.Status", "operator": "in", "values": ["FAILURE", "FAILED", "ERROR", "ABORTED"]},
+          {"field": "body.fields.FinalStatus", "operator": "in", "values": ["FAILURE", "FAILED", "ERROR", "ABORTED"]}
+        ]
+      },
+      "outcome": "FAILURE",
+      "reason": "An explicit final failure status was matched."
+    },
+    {
+      "id": "customer-sync-explicit-success-status",
+      "name": "CustomerSync explicit success status",
+      "type": "classification",
+      "classificationGroup": "final",
+      "enabled": true,
+      "priority": 300,
+      "sourceIds": ["customer-sync"],
+      "conditions": {
+        "any": [
+          {"field": "body.fields.Status", "operator": "in", "values": ["SUCCESS", "SUCCEEDED", "COMPLETED"]},
+          {"field": "body.fields.FinalStatus", "operator": "in", "values": ["SUCCESS", "SUCCEEDED", "COMPLETED"]}
+        ]
+      },
+      "outcome": "SUCCESS",
+      "reason": "An explicit final success status was matched."
+    }
+  ]
+}

@@ -180,7 +180,7 @@ try {
         return [PSCustomObject]@{ Emails = $emails; SnapshotCount = $emails.Count }
     }
     function Get-OutlookEmailBatch {
-        param($Context, [int]$Offset, [int]$Limit)
+        param($Context, [int]$Offset, [int]$Limit, [switch]$MetadataOnly)
         $endOffset = [Math]::Min($Context.SnapshotCount, ($Offset + $Limit))
         $emails = @()
         if ($Offset -lt $endOffset) {

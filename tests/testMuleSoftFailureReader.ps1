@@ -90,21 +90,34 @@ $unrelated = New-MockMailItem `
     -InternetMessageId "<unrelated@example.test>" `
     -Body "Do not read this body." `
     -BodyReadFails
+$nonTestMuleSoftCandidate = New-MockMailItem `
+    -Subject "MuleSoft Application Alert (non-test)" `
+    -ReceivedTime $now.AddHours(-1) `
+    -EntryId "non-test-mulesoft-item" `
+    -InternetMessageId "<non-test-mulesoft@example.test>" `
+    -Body "Do not read this non-test body." `
+    -BodyReadFails
 $recentCandidate = New-MockMailItem `
-    -Subject "MuleSoft Application Alert (recent-app)" `
+    -Subject "[TEST] MuleSoft Application Alert (recent-app)" `
     -ReceivedTime $cutoff `
     -EntryId "recent-item" `
     -InternetMessageId "<recent@example.test>" `
     -Body "Error Code: 500"
 $newestCandidate = New-MockMailItem `
-    -Subject "MuleSoft Application Alert (newest-app)" `
+    -Subject "[TEST] MuleSoft Application Alert (newest-app)" `
     -ReceivedTime $now.AddMinutes(-1) `
     -EntryId "newest-item" `
     -InternetMessageId "<newest@example.test>" `
     -Body "Error Code: 400"
 
 $items = [PSCustomObject]@{
-    ItemList = @($oldCandidate, $unrelated, $recentCandidate, $newestCandidate)
+    ItemList = @(
+        $oldCandidate,
+        $unrelated,
+        $nonTestMuleSoftCandidate,
+        $recentCandidate,
+        $newestCandidate
+    )
 }
 $items |
     Add-Member `
@@ -156,6 +169,7 @@ Assert-MuleSoftFailureReaderTest `
         $script:bodyReads["newest-item"] -eq 1 -and
         $script:bodyReads["recent-item"] -eq 1 -and
         -not $script:bodyReads.ContainsKey("unrelated-item") -and
+        -not $script:bodyReads.ContainsKey("non-test-mulesoft-item") -and
         -not $script:bodyReads.ContainsKey("old-item")
     ) `
     -Name "Bodies are read only for in-window MuleSoft candidates"

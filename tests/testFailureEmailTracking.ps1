@@ -403,6 +403,47 @@ try {
         ) `
         -Name "Authorized privacy configuration permits sender-address display"
 
+    $longApplicationCode = "APP-" + ("SEGMENT-" * 40)
+    $extendedEmail = New-SyntheticFailureEmail `
+        -Number 1002 `
+        -ReceivedTime ([datetimeoffset]::Now)
+    $extendedEmail |
+        Add-Member -MemberType NoteProperty -Name "Application" -Value "CustomerSync"
+    $extendedEmail |
+        Add-Member -MemberType NoteProperty -Name "SourceId" -Value "customer-sync"
+    $extendedClassification = [PSCustomObject]@{
+        Status = "FAILURE"
+        Reason = "Explicit synthetic failure status."
+        MatchedFailures = @("Explicit synthetic failure status")
+        ErrorCode = $longApplicationCode
+        ErrorCategory = "Application Error"
+        ErrorMessage = "Message <detail> & safely persisted"
+        ErrorDescription = "Description <detail> & safely persisted"
+    }
+    $null = Add-FailureEmailRecord `
+        -Email $extendedEmail `
+        -Classification $extendedClassification `
+        -NotificationStatus "Generated" `
+        -IncidentId "INC-SYNTHETIC-1002" `
+        -ProjectRoot $testRoot
+    $extendedRecord = Get-FailureEmailTrackingPage `
+        -ProjectRoot $testRoot `
+        -NoDateFilter `
+        -SenderFilter "Synthetic Sender 2"
+    $reloadedExtended = @(
+        $extendedRecord.Records |
+            Where-Object Subject -eq "Synthetic failure record 1002"
+    ) | Select-Object -First 1
+    Assert-FailureTracking `
+        -Condition (
+            $null -ne $reloadedExtended -and
+            $reloadedExtended.ErrorCode -eq $longApplicationCode -and
+            $reloadedExtended.ErrorCategory -eq "Application Error" -and
+            $reloadedExtended.ErrorMessage -eq "Message <detail> & safely persisted" -and
+            $reloadedExtended.ErrorDescription -eq "Description <detail> & safely persisted"
+        ) `
+        -Name "Long application error codes and labelled message fields survive failure-register reload"
+
     $currentPartition = Join-Path `
         (Join-Path $testRoot "reports\failure-emails") `
         (([datetimeoffset]::Now.UtcDateTime).ToString("yyyy-MM-dd") + ".jsonl")

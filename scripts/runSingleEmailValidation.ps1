@@ -12,6 +12,7 @@ $script:SingleEmailValidationProjectRoot = [System.IO.Path]::GetFullPath(
 
 . (Join-Path $script:SingleEmailValidationProjectRoot "src\outlook\outlookConnector.ps1")
 . (Join-Path $script:SingleEmailValidationProjectRoot "src\email\emailReader.ps1")
+. (Join-Path $script:SingleEmailValidationProjectRoot "src\engine\configurationLoader.ps1")
 . (Join-Path $script:SingleEmailValidationProjectRoot "src\engine\ruleEngine.ps1")
 . (Join-Path $script:SingleEmailValidationProjectRoot "src\engine\classifier.ps1")
 . (Join-Path $script:SingleEmailValidationProjectRoot "src\engine\deduplication.ps1")
@@ -839,7 +840,7 @@ function Invoke-SingleEmailValidationRunner {
 
         $productionSnapshotBefore = Get-SingleEmailProductionSnapshot `
             -ProjectRoot $resolvedProductionRoot
-        $configuration = Get-MonitoringConfiguration `
+        $configuration = Get-GeneralMonitoringConfiguration `
             -ProjectRoot $resolvedProductionRoot
         $trackingConfiguration = Get-FailureEmailTrackingConfiguration `
             -ProjectRoot $resolvedProductionRoot

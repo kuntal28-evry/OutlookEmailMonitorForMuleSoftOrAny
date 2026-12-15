@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "customer-sync",
+      "name": "CustomerSync Monitor",
+      "application": "CustomerSync",
+      "enabled": true,
+      "outlook": {
+        "mailbox": {
+          "type": "default"
+        },
+        "folders": [
+          ["Inbox"]
+        ]
+      },
+      "senderMatch": {
+        "mode": "allowlist",
+        "addresses": [
+          {
+            "email": "testdemo28111999@gmail.com",
+            "enabled": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "bug-mail",
+      "name": "BUG Subject Monitor",
+      "application": "Bug Monitor",
+      "enabled": true,
+      "outlook": {
+        "mailbox": {
+          "type": "default"
+        },
+        "folders": [
+          ["Inbox"]
+        ]
+      },
+      "senderMatch": {
+        "mode": "allowlist",
+        "addresses": [
+          {
+            "email": "123@gmail.com",
+            "enabled": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "mulesoft",
+      "name": "MuleSoft Evaluator",
+      "application": "MuleSoft",
+      "enabled": true,
+      "outlook": {
+        "mailbox": {
+          "type": "default"
+        },
+        "folders": [
+          ["Inbox"]
+        ]
+      },
+      "senderMatch": {
+        "mode": "any",
+        "addresses": []
+      }
+    }
+  ]
+}

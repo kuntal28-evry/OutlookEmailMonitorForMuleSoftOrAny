@@ -1,0 +1,59 @@
+{
+    "SchemaVersion":  2,
+    "IncidentReference":  "INC-880F5006AA39D2365B47B969",
+    "DetectionTimestampUtc":  "2026-12-13T18:18:44.7541835Z",
+    "ConfirmedFacts":  {
+                           "DeterministicClassification":  "FAILURE",
+                           "ClassificationReason":  "An explicit final failure condition matched.",
+                           "MatchedFailureConditions":  [
+                                                            "Job execution failed",
+                                                            "Server Error",
+                                                            "FAILURE",
+                                                            "FAILED",
+                                                            "ERROR",
+                                                            "ABORTED"
+                                                        ],
+                           "RecoveryInformation":  null,
+                           "NotificationGenerationStatus":  "Suppressed as duplicate",
+                           "Application":  "CustomerSync",
+                           "Environment":  "TEST",
+                           "JobName":  "CustomerSync_Daily_Job",
+                           "FlowName":  "",
+                           "Status":  "FAILURE",
+                           "ErrorCode":  "500",
+                           "ErrorCategory":  "Server Error",
+                           "ErrorMessage":  "Internal server error occurred while processing customer synchronization records.",
+                           "ErrorDescription":  ""
+                       },
+    "AIAdvisories":  {
+                         "Interpretation":  null,
+                         "FailureAnalysis":  null,
+                         "FailurePatternAnalysis":  {
+                                                        "AnalysisStatus":  "DISABLED",
+                                                        "WindowDays":  30,
+                                                        "MinimumOccurrences":  2,
+                                                        "SimilarityThreshold":  0.6,
+                                                        "HistoricalRecordsUsed":  0,
+                                                        "InvalidRecordsIgnored":  0,
+                                                        "Patterns":  [
+
+                                                                     ],
+                                                        "DeterministicSummary":  "Pattern analysis is disabled by configuration.",
+                                                        "AIAdvisory":  null,
+                                                        "HumanReviewRequired":  true
+                                                    }
+                     },
+    "HumanReviewStatus":  "Required",
+    "RecommendedInvestigationSteps":  [
+
+                                      ],
+    "LifecycleState":  "Detected",
+    "ReportGeneratedAtUtc":  "2026-12-14T04:17:33.2151131Z",
+    "UnavailableInformation":  [
+                                   "Raw email text, sender addresses, identifiers and quoted AI evidence are omitted for privacy.",
+                                   "No AI interpretation was attached to this incident.",
+                                   "AI failure analysis was unavailable, disabled, or failed.",
+                                   "Failure-pattern analysis status: DISABLED.",
+                                   "No deterministic recovery condition was matched; recovery outcome is unavailable."
+                               ]
+}

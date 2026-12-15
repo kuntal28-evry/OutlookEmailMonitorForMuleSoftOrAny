@@ -31,7 +31,7 @@ service.
 | `src/actions/flagEmail.ps1` | Supports existing preview behavior; the integrated `src/main.ps1` entry point rejects `-ApplyFlagging` for the read-only workflow. |
 | `src/logging/logger.ps1` | Writes structured monitoring records with separate received/processed timestamps and no email bodies or sender addresses. |
 | `src/ai/` | Optional Ollama-only interpretation, failure-analysis, and recurring-pattern advisories. |
-| `src/reporting/incidentReporting.ps1` | Exports local incident JSON/CSV snapshots for deterministic failures. |
+| `src/reporting/incidentReporting.ps1` | Exports local incident JSON/CSV snapshots and a privacy-safe general failure HTML dashboard from persisted records. |
 | `src/reporting/muleSoftEvaluationReporting.ps1` | Writes timestamped HTML/CSV reports and append-only JSONL history for actual isolated MuleSoft evaluations. |
 | `src/reporting/muleSoftFailureDashboard.ps1` | Builds the rolling 7-day MuleSoft failure HTML dashboard and persists separate review metadata. |
 | `src/reporting/failureEmailTracking.ps1` | Persists deduplicated failure-email metadata and provides bounded local search/export. |
@@ -231,12 +231,16 @@ Open PowerShell and change to the project root:
 Set-Location "C:\Users\KuntalMandal\OneDrive - Tieto\Desktop\OutlookEmailMonitor"
 ```
 
-Review the existing configuration before running:
+Review the active V2 general-monitoring configuration before running:
 
-- `config/senders.json`: enabled sender IDs and sender addresses.
-- `config/rules.json`: rule-to-sender mapping and condition arrays. Every rule
-  defines `failureConditions`, `successConditions`, `recoveryConditions`,
-  `finalSuccessConditions`, and `finalFailureConditions`.
+- `config/email-sources.json`: enabled sources, Outlook location, and sender
+  allowlists.
+- `config/email-rules.json`: source-linked detection/classification rules,
+  conditions, outcomes, and priority. The BUG rule is detection-only and has
+  `UNKNOWN` outcome; CustomerSync retains its existing classification
+  precedence.
+- `config/senders.json` and `config/rules.json` are retained as legacy files;
+  the V2 general monitoring path does not load them.
 - `config/templates.json`: local failure-alert template. Alert generation
   does not send the result.
 - `config/ai.json`: AI is disabled by default.
@@ -246,23 +250,38 @@ Review the existing configuration before running:
   and whether sender email addresses may be stored and displayed. Address
   exposure defaults to `false`.
 
-Use the following shape when configuring a sender; substitute an approved
-address locally and do not commit personal or corporate addresses:
+Sources use an explicit sender allowlist and a structurally declared Outlook
+location. For example:
 
 ```json
 {
-  "senders": [
+  "schemaVersion": 1,
+  "sources": [
     {
-      "id": "SENDER001",
-      "email": "monitor@example.test",
-      "enabled": true
+      "id": "example-monitor",
+      "name": "Example Monitor",
+      "application": "Example",
+      "enabled": true,
+      "outlook": {
+        "mailbox": { "type": "default" },
+        "folders": [["Inbox"]]
+      },
+      "senderMatch": {
+        "mode": "allowlist",
+        "addresses": [
+          { "email": "monitor@example.test", "enabled": true }
+        ]
+      }
     }
   ]
 }
 ```
 
-Ensure every enabled rule refers to a configured sender ID. Invalid or missing
-configuration fails before Outlook processing starts.
+Rules refer to source IDs and use declarative `all`/`any` conditions. Do not
+add executable code to JSON. Unknown properties, invalid operators, malformed
+patterns, and unknown source references are rejected before Outlook
+processing. A failed configuration reload does not replace the last valid
+snapshot.
 
 ## Run monitoring
 
@@ -278,16 +297,29 @@ Run continuously with a 60-second polling interval:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\src\main.ps1" -Continuous -PollIntervalSeconds 60 -Limit 10
 ```
 
+For an approved synthetic-mailbox run using 1,000-item batches:
+
+```powershell
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File ".\src\main.ps1" -Limit 1000
+```
+
+`-Limit 1000` sets the batch size; it does not cap the total messages in the
+Inbox snapshot. The monitor continues through every batch in that snapshot.
+Use this command only after synthetic messages have been delivered to the
+configured test mailbox.
+
 Stop continuous monitoring with **Ctrl+C**. The integrated monitoring entry point rejects `-ApplyFlagging` to keep this
 workflow read-only. Failure alerts are prepared and recorded locally; email is
 never sent automatically.
 
 Regular monitoring and isolated MuleSoft validation are different workflows.
-The regular monitor reads message bodies for its Inbox batch and may update
-local state, logs, and reports. The discovery script reads metadata only; the
-separate isolated validator reads the body only after one exact fingerprint
-match. Use the isolated workflow for a MuleSoft test-email demonstration rather
-than treating discovery as classification or using a broad Inbox scan.
+The general monitor first reads message metadata, checks deduplication and
+configured sender sources, then reads bodies only for eligible messages. It
+may update local state, logs, and reports. The discovery script reads metadata
+only; the separate isolated validator reads the body only after one exact
+fingerprint match. Use the isolated workflow for a MuleSoft test-email
+demonstration rather than treating discovery as classification or using a
+broad Inbox scan.
 
 `-Limit` is a batch size, not a total-message cap. Each cycle captures the
 current Inbox item count, sorts the snapshot oldest-first, and drains it in
@@ -296,6 +328,40 @@ before the required monitoring log and state write remain retryable. Emails
 arriving after the snapshot are handled in a later polling cycle. Outlook COM
 does not provide a transactional Inbox snapshot, so changes during a cycle can
 affect indexing and ordering.
+
+### Persistent single-email processing
+
+The persistent command requires the SHA-256 fingerprint produced by the
+read-only single-email preview. Open Classic Outlook and run:
+
+```powershell
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File ".\scripts\processSingleEmailPersistently.ps1" -TargetIdentifierSha256 "<64-hex-fingerprint>"
+```
+
+It uses the project's Classic Outlook COM connector and searches metadata in
+the default Inbox only. Exactly one MailItem must match the fingerprint;
+missing or ambiguous matches are rejected. Nonmatching message bodies are never read.
+After a unique match, the command revalidates the fingerprint immediately
+before body access, then uses the normal classification and reporting
+pipeline.
+
+Normal runs continue to skip previously processed messages. Re-evaluation is
+separate and explicit: it requires the same exact fingerprint, `-Reevaluate`,
+and a non-empty reason. For example:
+
+```powershell
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File ".\scripts\processSingleEmailPersistently.ps1" -TargetIdentifierSha256 "<64-hex-fingerprint>" -Reevaluate -ReevaluationReason "Recheck after the CustomerSync rules update"
+```
+
+Re-evaluation is limited to an already processed matching email. It does not
+send notifications, flag or otherwise modify the Outlook item, or rewrite
+processed-email state. Each result is written as a new record under
+`reports/email-reevaluations/`; those records are retained as history. Failure
+tracking and the general dashboard project the latest result: a new failure
+updates the active failure view, while a success or unknown result removes only
+that email from the active failure view. Original register entries, incident
+snapshots, and manual-review records are retained. Re-evaluation preserves
+existing incident review state when a failure incident is refreshed.
 
 Legacy `processedEntryIds` values are preserved, but an EntryID without its
 original StoreID cannot be safely converted into the current store-aware
@@ -362,6 +428,20 @@ remain running while **Mark as Reviewed** actions are used. Stop it with
 **Ctrl+C**. The regular Windows Forms dashboard remains local-file-only and
 unchanged.
 
+The general failure HTML dashboard is also loopback-actionable. Generate or
+refresh it from a normal monitoring run or with
+`Write-GeneralFailureHtmlReport`, then open it through:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\openGeneralFailureDashboard.ps1"
+```
+
+The server listens only on `127.0.0.1`, prompts for the reviewer name, and
+stores review records in `state/generalFailureReviewState.json`. Review state
+and incident review status survive dashboard regeneration and subsequent
+monitoring scans. Existing incident, failure, processed-email, and
+notification history are retained.
+
 Review records are kept in the separate
 `state/muleSoftFailureDashboardState.json` file. Each fingerprint is stored
 once; re-scans preserve review status, reviewer name, original received time,
@@ -388,6 +468,35 @@ optional AI advice and do not automatically resolve incidents. Failure-email
 records are appended to date-partitioned `reports/failure-emails/` JSONL files;
 hashed deduplication references are kept in
 `state/failureEmailRegisterIndex/`. Neither contains email bodies.
+
+### General failure HTML dashboard
+
+The general failure dashboard is published at
+`reports/general-failure-dashboard.html` from persisted incident snapshots and
+the general failure register. It shows every persisted failure with a valid
+`ReceivedTime` in the inclusive rolling interval `[now - 7 days, now]`;
+`ProcessedAt` does not determine eligibility, and the report is not limited to
+the current page size. Older failures leave the active dashboard while their
+review history remains persisted. Each pending failure has an independent
+review action, with total, pending, and reviewed counts. The dashboard launcher
+scans the configured default Inbox before opening the page; the page also has
+a **Refresh / Scan Inbox** action. Scans reuse the configured source allowlists
+and general monitoring pipeline, process all Inbox items in batches, and read
+bodies only after metadata eligibility checks. A scan error is shown with the
+last successful scan time; existing failure and review records are retained.
+The review and scan actions are served from a loopback-only local listener.
+Sender addresses, mailbox identifiers, fingerprints, and email bodies are
+excluded from the report; unavailable fields are shown as `Not captured`.
+The existing tracking reader has a 50,000-record safety limit for one matching
+query; exceeding it fails report generation instead of silently truncating
+results. Existing JSON, JSONL, CSV, and MuleSoft reports are unchanged.
+
+Launch the dashboard from the project directory using Windows PowerShell STA
+so the existing Classic Outlook connector can run:
+
+```powershell
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File ".\scripts\openGeneralFailureDashboard.ps1"
+```
 
 ## Tests
 

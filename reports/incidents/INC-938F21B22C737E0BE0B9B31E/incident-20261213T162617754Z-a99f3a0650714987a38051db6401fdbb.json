@@ -1,0 +1,47 @@
+{
+    "SchemaVersion":  2,
+    "IncidentReference":  "INC-938F21B22C737E0BE0B9B31E",
+    "DetectionTimestampUtc":  "2026-12-12T10:07:16.9947231Z",
+    "ConfirmedFacts":  {
+                           "DeterministicClassification":  "FAILURE",
+                           "ClassificationReason":  "A configured failure condition matched.",
+                           "MatchedFailureConditions":  [
+                                                            "Execution Status: FAILED",
+                                                            "Job execution failed",
+                                                            "All retry attempts failed"
+                                                        ],
+                           "RecoveryInformation":  null,
+                           "NotificationGenerationStatus":  "Generated"
+                       },
+    "AIAdvisories":  {
+                         "Interpretation":  null,
+                         "FailureAnalysis":  null,
+                         "FailurePatternAnalysis":  {
+                                                        "AnalysisStatus":  "DISABLED",
+                                                        "WindowDays":  30,
+                                                        "MinimumOccurrences":  2,
+                                                        "SimilarityThreshold":  0.6,
+                                                        "HistoricalRecordsUsed":  0,
+                                                        "InvalidRecordsIgnored":  0,
+                                                        "Patterns":  [
+
+                                                                     ],
+                                                        "DeterministicSummary":  "Pattern analysis is disabled by configuration.",
+                                                        "AIAdvisory":  null,
+                                                        "HumanReviewRequired":  true
+                                                    }
+                     },
+    "HumanReviewStatus":  "Reviewed",
+    "RecommendedInvestigationSteps":  [
+
+                                      ],
+    "LifecycleState":  "Detected",
+    "ReportGeneratedAtUtc":  "2026-12-13T16:26:17.7541606+00:00",
+    "UnavailableInformation":  [
+                                   "Raw email text, sender addresses, identifiers and quoted AI evidence are omitted for privacy.",
+                                   "No AI interpretation was attached to this incident.",
+                                   "AI failure analysis was unavailable, disabled, or failed.",
+                                   "Failure-pattern analysis status: DISABLED.",
+                                   "No deterministic recovery condition was matched; recovery outcome is unavailable."
+                               ]
+}

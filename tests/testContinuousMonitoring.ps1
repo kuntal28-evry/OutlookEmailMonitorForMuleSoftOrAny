@@ -120,7 +120,7 @@ function New-OutlookEmailBatchContext {
 }
 
 function Get-OutlookEmailBatch {
-    param($Context, [int]$Offset, [int]$Limit)
+    param($Context, [int]$Offset, [int]$Limit, [switch]$MetadataOnly)
 
     $endOffset = [Math]::Min($Context.SnapshotCount, ($Offset + $Limit))
     $emails = @()

@@ -29,9 +29,15 @@ function New-MonitoringCycleSummary {
     )
 
     return [PSCustomObject]@{
+        ItemsDiscovered     = 0
         CycleTimestamp      = $CycleTimestamp
+        BatchesRead         = 0
         EmailsRetrieved     = 0
+        OutOfWindowSkipped = 0
+        InvalidReceivedTimeSkipped = 0
+        Eligible            = 0
         Processed           = 0
+        NonMailItemsSkipped = 0
         UnconfiguredSkipped = 0
         DuplicatesSkipped   = 0
         Success             = 0
@@ -51,6 +57,12 @@ function New-MonitoringCycleSummary {
         FailurePatternAIAdvisoryFailures = 0
         IncidentReportsGenerated = 0
         IncidentReportFailures = 0
+        Reevaluations = 0
+        ReevaluationFingerprint = ""
+        ReevaluationPreviousClassification = ""
+        ReevaluationNewClassification = ""
+        ReevaluationReason = ""
+        ReevaluationAuditPath = ""
         MuleSoftDashboardFailures = 0
         MuleSoftDashboardRefreshFailures = 0
         FlagPreviews        = 0
@@ -67,6 +79,41 @@ function Get-SafeErrorDiagnostic {
         [Parameter(Mandatory = $true)]
         [System.Exception]$Exception
     )
+
+    $exceptionChain = [System.Collections.Generic.List[System.Exception]]::new()
+    $currentException = $Exception
+    $safeContext = ""
+    while ($null -ne $currentException) {
+        $exceptionChain.Add($currentException)
+        if (
+            $currentException.Data.Contains("SafeDiagnosticContext") -and
+            -not [string]::IsNullOrWhiteSpace(
+                [string]$currentException.Data["SafeDiagnosticContext"]
+            )
+        ) {
+            $safeContext = [string]$currentException.Data[
+                "SafeDiagnosticContext"
+            ]
+        }
+        $currentException = $currentException.InnerException
+    }
+
+    if ($exceptionChain.Count -gt 1) {
+        $rootException = $exceptionChain[$exceptionChain.Count - 1]
+        $hresult = [BitConverter]::ToUInt32(
+            [BitConverter]::GetBytes([int]$rootException.HResult),
+            0
+        ).ToString("X8")
+        if ([string]::IsNullOrWhiteSpace($safeContext)) {
+            $safeContext = "Email processing"
+        }
+        return (
+            "{0} failed (underlying exception: {1}; HRESULT=0x{2})." -f
+            $safeContext,
+            $rootException.GetType().Name,
+            $hresult
+        )
+    }
 
     if (
         $Exception -is [System.IO.IOException] -or
@@ -153,6 +200,14 @@ function Invoke-MonitoringCycle {
         [Parameter(Mandatory = $true)]
         [string]$ProjectRoot,
 
+        [string]$ReevaluationFingerprint = "",
+
+        [string]$ReevaluationReason = "",
+
+        [datetimeoffset]$ReceivedSince = [datetimeoffset]::MinValue,
+
+        [datetimeoffset]$ReceivedUntil = [datetimeoffset]::MaxValue,
+
         [ValidateRange(1, 2147483647)]
         [int]$Limit = 10,
 
@@ -172,17 +227,71 @@ function Invoke-MonitoringCycle {
             [System.StringComparer]::Ordinal
         )
     }
+    if (
+        -not [string]::IsNullOrWhiteSpace($ReevaluationFingerprint) -and
+        $ReevaluationFingerprint -notmatch "^[A-Fa-f0-9]{64}$"
+    ) {
+        throw [System.ArgumentException]::new(
+            "The re-evaluation fingerprint must be an exact SHA-256 value."
+        )
+    }
+    if (
+        [string]::IsNullOrWhiteSpace($ReevaluationFingerprint) -and
+        -not [string]::IsNullOrWhiteSpace($ReevaluationReason)
+    ) {
+        throw [System.ArgumentException]::new(
+            "A re-evaluation reason requires an explicit fingerprint."
+        )
+    }
+    if (
+        -not [string]::IsNullOrWhiteSpace($ReevaluationFingerprint) -and
+        [string]::IsNullOrWhiteSpace($ReevaluationReason)
+    ) {
+        throw [System.ArgumentException]::new(
+            "An explicit reason is required for email re-evaluation."
+        )
+    }
+    if ($ReceivedSince -gt $ReceivedUntil) {
+        throw [System.ArgumentException]::new(
+            "The monitoring ReceivedTime range is invalid."
+        )
+    }
 
     $summary = New-MonitoringCycleSummary -CycleTimestamp $CycleTimestamp
     $batchContext = New-OutlookEmailBatchContext -Inbox $Inbox
+    $summary.ItemsDiscovered = [int]$batchContext.SnapshotCount
     $batchOffset = 0
 
     do {
         $emailBatch = Get-OutlookEmailBatch `
             -Context $batchContext `
             -Offset $batchOffset `
-            -Limit $Limit
+            -Limit $Limit `
+            -MetadataOnly
+        $summary.BatchesRead++
         $summary.EmailsRetrieved += @($emailBatch.Emails).Count
+        $nonMailItemsProperty = $emailBatch.PSObject.Properties[
+            "NonMailItemsSkipped"
+        ]
+        if ($null -ne $nonMailItemsProperty) {
+            $summary.NonMailItemsSkipped += [int]$nonMailItemsProperty.Value
+        }
+        $metadataErrorsProperty = $emailBatch.PSObject.Properties[
+            "MetadataErrors"
+        ]
+        if ($null -ne $metadataErrorsProperty) {
+            foreach ($metadataError in @($metadataErrorsProperty.Value)) {
+                if ($null -eq $metadataError) {
+                    continue
+                }
+                $summary.ProcessingErrors++
+                Write-Host (
+                    "Outlook item metadata failed at snapshot position {0} ({1}); remaining items will continue." -f
+                    $metadataError.ItemIndex,
+                    $metadataError.ErrorType
+                ) -ForegroundColor Red
+            }
+        }
 
         foreach ($email in @($emailBatch.Emails)) {
 
@@ -191,11 +300,71 @@ function Invoke-MonitoringCycle {
         $identifier = $null
         $incidentReportAttempted = $false
         $notificationGenerationStatus = "Unavailable"
+        $isRequestedReevaluation = $false
+        $previousClassification = "Not captured"
+        $previousNotificationStatus = "Unavailable"
 
         try {
-            if (Test-IsEmailProcessed `
+            if (
+                $ReceivedSince -ne [datetimeoffset]::MinValue -or
+                $ReceivedUntil -ne [datetimeoffset]::MaxValue
+            ) {
+                $receivedTime = $null
+                try {
+                    $receivedTime = ConvertTo-OutlookReceivedTimeOffset `
+                        -Value $email.ReceivedTime
+                }
+                catch {
+                    $summary.ProcessingErrors++
+                    $summary.InvalidReceivedTimeSkipped++
+                    Write-Host (
+                        "Inbox item at the current batch position had an invalid ReceivedTime; it was not body-read."
+                    ) -ForegroundColor Yellow
+                    continue
+                }
+                if (
+                    $receivedTime.ToUniversalTime() -lt
+                        $ReceivedSince.ToUniversalTime() -or
+                    $receivedTime.ToUniversalTime() -gt
+                        $ReceivedUntil.ToUniversalTime()
+                ) {
+                    $summary.OutOfWindowSkipped++
+                    continue
+                }
+            }
+
+            if (-not [string]::IsNullOrWhiteSpace($ReevaluationFingerprint)) {
+                $identifier = Get-EmailProcessingIdentifier -Email $email
+                $actualFingerprint = Get-EmailIdentifierFingerprint `
+                    -Identifier $identifier
+                if ([string]::Equals(
+                        $actualFingerprint,
+                        $ReevaluationFingerprint,
+                        [System.StringComparison]::OrdinalIgnoreCase
+                    )) {
+                    if (-not (Test-IsEmailProcessed `
+                                -Email $email `
+                                -ProjectRoot $ProjectRoot)) {
+                        throw [System.InvalidOperationException]::new(
+                            "Only a previously processed email can be re-evaluated."
+                        )
+                    }
+                    $isRequestedReevaluation = $true
+                    $priorEvaluation = Get-FailureEmailPreviousClassification `
+                        -ProjectRoot $ProjectRoot `
+                        -Fingerprint $actualFingerprint
+                    $previousClassification = [string]$priorEvaluation.Classification
+                    $previousNotificationStatus =
+                        [string]$priorEvaluation.NotificationStatus
+                }
+            }
+
+            if (
+                -not $isRequestedReevaluation -and
+                (Test-IsEmailProcessed `
                     -Email $email `
-                    -ProjectRoot $ProjectRoot) {
+                    -ProjectRoot $ProjectRoot)
+            ) {
 
                 $summary.DuplicatesSkipped++
                 continue
@@ -212,6 +381,47 @@ function Invoke-MonitoringCycle {
                 continue
             }
 
+            $source = $null
+            if ($null -ne $Configuration.PSObject.Properties["Sources"]) {
+                $source = Get-ApplicableMonitoringSource `
+                    -SenderEmail $email.SenderEmailAddress `
+                    -Configuration $Configuration
+            }
+            $email |
+                Add-Member `
+                    -MemberType NoteProperty `
+                    -Name "SourceId" `
+                    -Value $(if ($null -eq $source) { "" } else { [string]$source.id }) `
+                    -Force
+            $email |
+                Add-Member `
+                    -MemberType NoteProperty `
+                    -Name "Application" `
+                    -Value $(if ($null -eq $source) {
+                        "General Monitoring"
+                    }
+                    elseif ([string]::IsNullOrWhiteSpace([string]$source.application)) {
+                        [string]$source.name
+                    }
+                    else {
+                        [string]$source.application
+                    }) `
+                    -Force
+            $summary.Eligible++
+
+            if ($null -ne $email.PSObject.Properties["OutlookItem"]) {
+                $null = Get-OutlookEmailBody -Email $email
+            }
+
+            $extractedFields = Get-GeneralEmailExtractedFields `
+                -Body ([string]$email.Body)
+            $email |
+                Add-Member `
+                    -MemberType NoteProperty `
+                    -Name "ExtractedFields" `
+                    -Value $extractedFields `
+                    -Force
+
             $email |
                 Add-Member `
                     -MemberType NoteProperty `
@@ -222,6 +432,68 @@ function Invoke-MonitoringCycle {
             $classification = Get-EmailClassification `
                 -Email $email `
                 -Rules $rules
+            foreach ($fieldName in @(
+                    "Application",
+                    "Environment",
+                    "JobName",
+                    "FlowName",
+                    "ErrorCode",
+                    "HttpStatusCode",
+                    "ErrorCodeCategory",
+                    "ErrorCodeValidationStatus",
+                    "ErrorMessage",
+                    "ErrorDescription"
+                )) {
+                $value = [string]$extractedFields.PSObject.Properties[$fieldName].Value
+                $classification |
+                    Add-Member `
+                        -MemberType NoteProperty `
+                        -Name $fieldName `
+                        -Value $value `
+                        -Force
+            }
+            $classification |
+                Add-Member `
+                    -MemberType NoteProperty `
+                    -Name "ErrorCategory" `
+                    -Value (Get-GeneralEmailErrorCategory `
+                        -ExtractedFields $extractedFields `
+                        -ClassificationStatus $classification.Status) `
+                    -Force
+            $classification |
+                Add-Member `
+                    -MemberType NoteProperty `
+                    -Name "ExtractedStatus" `
+                    -Value ([string]$extractedFields.Status) `
+                    -Force
+
+            if ($isRequestedReevaluation) {
+                $incidentIdentifier = Get-IncidentReference `
+                    -IncidentIdentifier $identifier
+                $reevaluationTimestamp = [datetimeoffset]::UtcNow
+                $reevaluation = Write-FailureEmailReevaluation `
+                    -Email $email `
+                    -Classification $classification `
+                    -Identifier $identifier `
+                    -Fingerprint $ReevaluationFingerprint `
+                    -IncidentReference $incidentIdentifier `
+                    -PreviousClassification $previousClassification `
+                    -Reason $ReevaluationReason `
+                    -ProjectRoot $ProjectRoot `
+                    -ReevaluationTimestamp $reevaluationTimestamp `
+                    -NotificationStatus $previousNotificationStatus
+                $summary.Reevaluations++
+                $summary.ReevaluationFingerprint =
+                    $ReevaluationFingerprint.ToUpperInvariant()
+                $summary.ReevaluationPreviousClassification =
+                    $previousClassification
+                $summary.ReevaluationNewClassification =
+                    [string]$classification.Status
+                $summary.ReevaluationReason =
+                    [string]$reevaluation.Event.Reason
+                $summary.ReevaluationAuditPath =
+                    [string]$reevaluation.Path
+            }
 
             if (
                 $classification.Status -eq "FAILURE" -and
@@ -346,47 +618,53 @@ function Invoke-MonitoringCycle {
             $flagPreview = $null
 
             if ($classification.Status -eq "FAILURE") {
-                $identifier = Get-EmailProcessingIdentifier -Email $email
-                $notificationAttempt = Start-FailureNotification `
-                    -Email $email `
-                    -Classification $classification `
-                    -ProjectRoot $ProjectRoot
-                $notificationIdentifier = $notificationAttempt.Identifier
-                $notificationGenerationStatus =
-                    [string]$notificationAttempt.Status
-
-                if (
-                    $notificationAttempt.Status -eq "Suppressed as duplicate"
-                ) {
-                    $summary.NotificationsSuppressed++
+                if ($isRequestedReevaluation) {
+                    $notificationGenerationStatus = $previousNotificationStatus
                 }
-                elseif (
-                    $notificationAttempt.Status -eq "Pending"
-                ) {
-                    $alert = New-FailureAlert `
+                else {
+                    $identifier = Get-EmailProcessingIdentifier -Email $email
+                    $notificationAttempt = Start-FailureNotification `
                         -Email $email `
                         -Classification $classification `
-                        -JobName "CustomerSync" `
                         -ProjectRoot $ProjectRoot
+                    $notificationIdentifier = $notificationAttempt.Identifier
+                    $notificationGenerationStatus =
+                        [string]$notificationAttempt.Status
 
-                    if (-not $AlertCache.ContainsKey($identifier)) {
-                        $AlertCache.Add($identifier, $alert)
+                    if (
+                        $notificationAttempt.Status -eq "Suppressed as duplicate"
+                    ) {
+                        $summary.NotificationsSuppressed++
                     }
+                    elseif (
+                        $notificationAttempt.Status -eq "Pending"
+                    ) {
+                        $alert = New-FailureAlert `
+                            -Email $email `
+                            -Classification $classification `
+                            -JobName "CustomerSync" `
+                            -ProjectRoot $ProjectRoot
 
-                    $alertGenerated = $true
+                        if (-not $AlertCache.ContainsKey($identifier)) {
+                            $AlertCache.Add($identifier, $alert)
+                        }
+
+                        $alertGenerated = $true
+                    }
                 }
+                if (-not $isRequestedReevaluation) {
+                    $flagPreview = Invoke-EmailFlagging `
+                        -Email $email `
+                        -Classification $classification `
+                        -Namespace $Namespace `
+                        -Apply:$ApplyFlagging
 
-                $flagPreview = Invoke-EmailFlagging `
-                    -Email $email `
-                    -Classification $classification `
-                    -Namespace $Namespace `
-                    -Apply:$ApplyFlagging
-
-                if ($flagPreview.Status -eq "PREVIEW") {
-                    $summary.FlagPreviews++
-                }
-                elseif ($flagPreview.Status -eq "DUPLICATE_PREVIEW") {
-                    $summary.DuplicateFlagPreviews++
+                    if ($flagPreview.Status -eq "PREVIEW") {
+                        $summary.FlagPreviews++
+                    }
+                    elseif ($flagPreview.Status -eq "DUPLICATE_PREVIEW") {
+                        $summary.DuplicateFlagPreviews++
+                    }
                 }
             }
 
@@ -431,7 +709,10 @@ function Invoke-MonitoringCycle {
                 }
             }
 
-            if ($classification.Status -eq "FAILURE") {
+            if (
+                $classification.Status -eq "FAILURE" -and
+                -not $isRequestedReevaluation
+            ) {
                 $incidentId = Get-IncidentReference `
                     -IncidentIdentifier $identifier
                 Add-FailureEmailRecord `
@@ -443,10 +724,12 @@ function Invoke-MonitoringCycle {
                     Out-Null
             }
 
-            Add-ProcessedEmail `
-                -Email $email `
-                -ProjectRoot $ProjectRoot |
-                Out-Null
+            if (-not $isRequestedReevaluation) {
+                Add-ProcessedEmail `
+                    -Email $email `
+                    -ProjectRoot $ProjectRoot |
+                    Out-Null
+            }
 
             $summary.Processed++
             if ($alertGenerated) {
@@ -555,8 +838,12 @@ function Write-MonitoringCycleSummary {
         $CycleSummary.CycleTimestamp.ToString("yyyy-MM-dd HH:mm:ss")
     ) -ForegroundColor Cyan
     Write-Host "========================================" -ForegroundColor Cyan
+    Write-Host "Outlook items discovered: $($CycleSummary.ItemsDiscovered)"
+    Write-Host "Batches read          : $($CycleSummary.BatchesRead)"
     Write-Host "Emails retrieved     : $($CycleSummary.EmailsRetrieved)"
+    Write-Host "Emails eligible      : $($CycleSummary.Eligible)"
     Write-Host "Emails processed     : $($CycleSummary.Processed)"
+    Write-Host "Non-Mail items skipped: $($CycleSummary.NonMailItemsSkipped)"
     Write-Host "Unconfigured skipped : $($CycleSummary.UnconfiguredSkipped)"
     Write-Host "Duplicates skipped   : $($CycleSummary.DuplicatesSkipped)"
     Write-Host "SUCCESS              : $($CycleSummary.Success)"
@@ -765,6 +1052,7 @@ function Start-OutlookEmailMonitor {
 
     . (Join-Path $ProjectRoot "src/outlook/outlookConnector.ps1")
     . (Join-Path $ProjectRoot "src/email/emailReader.ps1")
+    . (Join-Path $ProjectRoot "src/engine/configurationLoader.ps1")
     . (Join-Path $ProjectRoot "src/engine/ruleEngine.ps1")
     . (Join-Path $ProjectRoot "src/engine/classifier.ps1")
     . (Join-Path $ProjectRoot "src/engine/deduplication.ps1")
@@ -777,7 +1065,7 @@ function Start-OutlookEmailMonitor {
     . (Join-Path $ProjectRoot "src/runtime/execution.ps1")
 
     Write-Host "`nLoading monitoring configuration..." -ForegroundColor Yellow
-    $configuration = Get-MonitoringConfiguration -ProjectRoot $ProjectRoot
+    $configuration = Get-GeneralMonitoringConfiguration -ProjectRoot $ProjectRoot
     $muleSoftEvaluationConfiguration = Get-MuleSoftEmailConfiguration `
         -ConfigurationPath (Join-Path $ProjectRoot "config\muleSoftEmailEvaluation.json")
     $aiConfiguration = Get-AIConfiguration -ProjectRoot $ProjectRoot

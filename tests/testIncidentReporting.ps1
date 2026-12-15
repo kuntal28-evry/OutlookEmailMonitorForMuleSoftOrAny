@@ -105,6 +105,17 @@ try {
     }
 
     $classification = New-SyntheticClassification
+    foreach ($errorField in @{
+            ErrorCode = "CSYNC-ERR-00502"
+            ErrorCategory = "Server Error"
+            ErrorMessage = "Upstream response unavailable"
+            ErrorDescription = "Synthetic dependency timeout"
+        }.GetEnumerator()) {
+        $classification | Add-Member `
+            -MemberType NoteProperty `
+            -Name $errorField.Key `
+            -Value $errorField.Value
+    }
     $incident = New-IncidentReport `
         -IncidentIdentifier "InternetMessageId:<synthetic-failure@example.test>" `
         -Classification $classification `
@@ -116,6 +127,10 @@ try {
         $incident.ConfirmedFacts.MatchedFailureConditions.Count -ne 1 -or
         $incident.AIAdvisories.Interpretation.SuggestedClassification -ne "FAILURE" -or
         $incident.AIAdvisories.FailureAnalysis.PossibleRootCauses[0].IsConfirmed -or
+        $incident.ConfirmedFacts.ErrorCode -ne "CSYNC-ERR-00502" -or
+        $incident.ConfirmedFacts.ErrorCategory -ne "Server Error" -or
+        $incident.ConfirmedFacts.ErrorMessage -ne "Upstream response unavailable" -or
+        $incident.ConfirmedFacts.ErrorDescription -ne "Synthetic dependency timeout" -or
         $incident.HumanReviewStatus -ne "Required" -or
         $incident.LifecycleState -ne "Detected"
     ) {
@@ -194,7 +209,11 @@ try {
         ConvertFrom-Json
     if (
         $exportedJson.IncidentReference -ne $incident.IncidentReference -or
-        $exportedJson.ReportGeneratedAtUtc -ne $incident.ReportGeneratedAtUtc
+        $exportedJson.ReportGeneratedAtUtc -ne $incident.ReportGeneratedAtUtc -or
+        $exportedJson.ConfirmedFacts.ErrorCode -ne "CSYNC-ERR-00502" -or
+        $exportedJson.ConfirmedFacts.ErrorCategory -ne "Server Error" -or
+        $exportedJson.ConfirmedFacts.ErrorMessage -ne "Upstream response unavailable" -or
+        $exportedJson.ConfirmedFacts.ErrorDescription -ne "Synthetic dependency timeout"
     ) {
         throw "Exported JSON incident data does not match the generated report."
     }
@@ -402,7 +421,7 @@ try {
         return [PSCustomObject]@{ Emails = $emails; SnapshotCount = $emails.Count }
     }
     function Get-OutlookEmailBatch {
-        param($Context, [int]$Offset, [int]$Limit)
+        param($Context, [int]$Offset, [int]$Limit, [switch]$MetadataOnly)
         $endOffset = [Math]::Min($Context.SnapshotCount, ($Offset + $Limit))
         $emails = @()
         if ($Offset -lt $endOffset) {

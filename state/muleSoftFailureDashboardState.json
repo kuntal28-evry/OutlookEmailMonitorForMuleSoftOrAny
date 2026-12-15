@@ -2,7 +2,7 @@
     "SchemaVersion":  1,
     "ConfiguredReviewerName":  "Kuntal",
     "ActionToken":  "288B53081707EDD4EEDC8BC598D17E1C0FA4DFE919E4B5FF2C033DC45BD79D60",
-    "LastScanAt":  "2026-12-12T18:39:40.1620507+05:30",
+    "LastScanAt":  "2026-12-15T11:38:56.0914746+00:00",
     "Records":  [
                     {
                         "Fingerprint":  "F70B93111DFDC8D161C52CF076AC78964B4D1E80FDD0974B4C06C1A938D73AF4",
@@ -18,7 +18,7 @@
                         "ReviewerName":  "Kuntal",
                         "ReviewedAt":  "2026-12-12T15:37:45.7093447+05:30",
                         "Active":  true,
-                        "LastSeenAt":  "2026-12-12T18:39:40.1620507+05:30"
+                        "LastSeenAt":  "2026-12-15T11:38:56.0914746+00:00"
                     },
                     {
                         "Fingerprint":  "C6713D8CB0C834EB7153B3E393173ECDE3645F6A7AD027F4FD8CD3F7A43B1629",
@@ -34,7 +34,7 @@
                         "ReviewerName":  null,
                         "ReviewedAt":  null,
                         "Active":  true,
-                        "LastSeenAt":  "2026-12-12T18:39:40.1620507+05:30"
+                        "LastSeenAt":  "2026-12-15T11:38:56.0914746+00:00"
                     },
                     {
                         "Fingerprint":  "7A77AAFFC7F0E57884000D855A0B0F898A1368C6AF83F98391F57D2832E57985",
@@ -50,7 +50,7 @@
                         "ReviewerName":  null,
                         "ReviewedAt":  null,
                         "Active":  true,
-                        "LastSeenAt":  "2026-12-12T18:39:40.1620507+05:30"
+                        "LastSeenAt":  "2026-12-15T11:38:56.0914746+00:00"
                     },
                     {
                         "Fingerprint":  "9D441BE86F799640F6C4EF8EA73ADFAB7F0845AA332EE60214AEF143923506E8",
@@ -66,7 +66,7 @@
                         "ReviewerName":  null,
                         "ReviewedAt":  null,
                         "Active":  true,
-                        "LastSeenAt":  "2026-12-12T18:39:40.1620507+05:30"
+                        "LastSeenAt":  "2026-12-15T11:38:56.0914746+00:00"
                     },
                     {
                         "Fingerprint":  "00B41543D725B85E58E6D3CA2A66C323A9051C93685B173C127626A2D8B0B2C7",
@@ -82,7 +82,7 @@
                         "ReviewerName":  null,
                         "ReviewedAt":  null,
                         "Active":  true,
-                        "LastSeenAt":  "2026-12-12T18:39:40.1620507+05:30"
+                        "LastSeenAt":  "2026-12-15T11:38:56.0914746+00:00"
                     },
                     {
                         "Fingerprint":  "00E67D91434D29F637AFFDB92908388B73FF49A9A89C60EA8EC0FBE0D040ECEA",
@@ -98,7 +98,7 @@
                         "ReviewerName":  null,
                         "ReviewedAt":  null,
                         "Active":  true,
-                        "LastSeenAt":  "2026-12-12T18:39:40.1620507+05:30"
+                        "LastSeenAt":  "2026-12-15T11:38:56.0914746+00:00"
                     },
                     {
                         "Fingerprint":  "051F763915AA6453778A69EE63E6DBFD26502FAF4D4404C31022918FC95069B2",
@@ -113,7 +113,7 @@
                         "ReviewStatus":  "Pending",
                         "ReviewerName":  null,
                         "ReviewedAt":  null,
-                        "Active":  true,
+                        "Active":  false,
                         "LastSeenAt":  "2026-12-12T18:39:40.1620507+05:30"
                     },
                     {
@@ -129,7 +129,7 @@
                         "ReviewStatus":  "Pending",
                         "ReviewerName":  null,
                         "ReviewedAt":  null,
-                        "Active":  true,
+                        "Active":  false,
                         "LastSeenAt":  "2026-12-12T18:39:40.1620507+05:30"
                     },
                     {
@@ -146,7 +146,7 @@
                         "ReviewerName":  null,
                         "ReviewedAt":  null,
                         "Active":  true,
-                        "LastSeenAt":  "2026-12-12T18:39:40.1620507+05:30"
+                        "LastSeenAt":  "2026-12-15T11:38:56.0914746+00:00"
                     }
                 ]
 }

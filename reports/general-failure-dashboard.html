@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>General Failure Dashboard</title>
+<style>
+body { font-family: Segoe UI, Arial, sans-serif; color: #1f2937; margin: 2rem; }
+h1 { color: #123b5d; }
+.notice { border-left: 5px solid #2563a6; background: #edf5fc; padding: 1rem; }
+.scan-error { border-left: 5px solid #b91c1c; background: #fef2f2; padding: 1rem; color: #7f1d1d; }
+.muted { color: #4b5563; }
+.table-wrap { overflow-x: auto; margin-top: 1rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #d1d5db; padding: .55rem; text-align: left; vertical-align: top; }
+th { background: #eaf0f5; }
+td { overflow-wrap: anywhere; white-space: pre-wrap; }
+.summary{display:flex;gap:1rem;margin:1rem 0}.summary-card{border:1px solid #d1d5db;border-radius:6px;padding:.75rem 1rem;min-width:150px}.review-button,.scan-button{background:#1769aa;color:#fff;border:0;border-radius:4px;padding:.45rem .65rem;cursor:pointer}.reviewed{color:#17643a;font-weight:600}#action-status{min-height:1.25rem;color:#8a3400}
+</style></head><body>
+<h1>General Failure Dashboard</h1>
+<p class="notice">This report is built from persisted general incident and failure records. It does not access Outlook. Sender addresses, mailbox identifiers, fingerprints, and email bodies are not included.</p>
+<p><strong>Report generated at (local):</strong> 2026-12-15 17:09:23.760</p>
+<p><strong>Inbox scan status:</strong> Recent Inbox scan succeeded.</p><p><strong>Last successful scan (local):</strong> 2026-12-15 17:08:56.091</p>
+<p><button id="scan-inbox-button" type="button" class="scan-button" onclick="scanInbox(this)">Refresh / Scan Inbox</button></p>
+<p><strong>Persisted records:</strong> 22</p>
+<div class="summary"><div class="summary-card"><strong>22</strong><br>Total Failures</div><div class="summary-card"><strong>19</strong><br>Pending Reviews</div><div class="summary-card"><strong>3</strong><br>Reviewed Failures</div></div>
+<div id="action-status" role="status"></div>
+<div class="table-wrap"><table><thead><tr>
+<th>Incident ID</th>
+<th>Subject</th>
+<th>Application</th>
+<th>Source</th>
+<th>Classification</th>
+<th>Received time (local)</th>
+<th>Processed time (local)</th>
+<th>Matched failure conditions</th>
+<th>Error code</th>
+<th>Error category</th>
+<th>Error message</th>
+<th>Error description</th>
+<th>Review status</th>
+<th>Reviewer</th>
+<th>Reviewed at (local)</th>
+<th>Lifecycle state</th>
+<th>Action</th>
+</tr></thead><tbody>
+<tr>
+<td>INC-95D1A0EB516C0263F091B9F6</td>
+<td>Not captured</td>
+<td>CustomerSync</td>
+<td>customer-sync</td>
+<td>FAILURE</td>
+<td>2026-12-15 17:07:54.012</td>
+<td>2026-12-15 17:09:21.290</td>
+<td>Server Error; FAILURE; FAILED; ERROR; ABORTED</td>
+<td>504</td>
+<td>Server Error</td>
+<td>Synthetic gateway request timed out.</td>
+<td>Test case for a gateway timeout.</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Detected</td>
+<td><button type="button" class="review-button" data-incident="INC-95D1A0EB516C0263F091B9F6" data-fingerprint="95D1A0EB516C0263F091B9F6B36E3B0B616E47143FF2A77DD7105DA485DB7BB5" data-review-source="General" data-action-token="52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-67FE99F49EDDA1ECF6900955</td>
+<td>Not captured</td>
+<td>CustomerSync</td>
+<td>customer-sync</td>
+<td>FAILURE</td>
+<td>2026-12-15 17:07:42.920</td>
+<td>2026-12-15 17:09:21.074</td>
+<td>Server Error; FAILURE; FAILED; ERROR; ABORTED</td>
+<td>503</td>
+<td>Server Error</td>
+<td>Synthetic service is temporarily unavailable.</td>
+<td>Test case for a service availability failure.</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Detected</td>
+<td><button type="button" class="review-button" data-incident="INC-67FE99F49EDDA1ECF6900955" data-fingerprint="67FE99F49EDDA1ECF6900955834E9BDD0F1DF00ACF9F5D9291EF61F0723F75AA" data-review-source="General" data-action-token="52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-58D41D2EC4AB2EF12AFD4D15</td>
+<td>Not captured</td>
+<td>CustomerSync</td>
+<td>customer-sync</td>
+<td>FAILURE</td>
+<td>2026-12-15 17:07:35.066</td>
+<td>2026-12-15 17:09:20.858</td>
+<td>Server Error; FAILURE; FAILED; ERROR; ABORTED</td>
+<td>500</td>
+<td>Server Error</td>
+<td>Synthetic internal service error.</td>
+<td>Test case for an internal server error.</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Detected</td>
+<td><button type="button" class="review-button" data-incident="INC-58D41D2EC4AB2EF12AFD4D15" data-fingerprint="58D41D2EC4AB2EF12AFD4D15A8DC01343626A359F14B7BA3D9214B1678698E0D" data-review-source="General" data-action-token="52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-1E3CA8582865CFE306379789</td>
+<td>Not captured</td>
+<td>CustomerSync</td>
+<td>customer-sync</td>
+<td>FAILURE</td>
+<td>2026-12-15 17:07:26.442</td>
+<td>2026-12-15 17:09:20.641</td>
+<td>Client Error; FAILURE; FAILED; ERROR; ABORTED</td>
+<td>429</td>
+<td>Client Error</td>
+<td>Synthetic request limit was reached.</td>
+<td>Test case for a rate-limited response.</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Detected</td>
+<td><button type="button" class="review-button" data-incident="INC-1E3CA8582865CFE306379789" data-fingerprint="1E3CA8582865CFE3063797899CFD61326BF516F3648E71156534FF290848902A" data-review-source="General" data-action-token="52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-069B6EF5823D493B3ACB326C</td>
+<td>Not captured</td>
+<td>CustomerSync</td>
+<td>customer-sync</td>
+<td>FAILURE</td>
+<td>2026-12-15 17:07:12.181</td>
+<td>2026-12-15 17:09:20.411</td>
+<td>Client Error; FAILURE; FAILED; ERROR; ABORTED</td>
+<td>422</td>
+<td>Client Error</td>
+<td>Synthetic validation was unsuccessful.</td>
+<td>Test case for an unprocessable request.</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Detected</td>
+<td><button type="button" class="review-button" data-incident="INC-069B6EF5823D493B3ACB326C" data-fingerprint="069B6EF5823D493B3ACB326C16ACAB377789137804994CB1EB2BA066A4B4FE4D" data-review-source="General" data-action-token="52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-6C18DA5869D9C25BCEBD4959</td>
+<td>Not captured</td>
+<td>CustomerSync</td>
+<td>customer-sync</td>
+<td>FAILURE</td>
+<td>2026-12-15 17:07:04.386</td>
+<td>2026-12-15 17:09:20.174</td>
+<td>Client Error; FAILURE; FAILED; ERROR; ABORTED</td>
+<td>409</td>
+<td>Client Error</td>
+<td>Synthetic update encountered a conflict.</td>
+<td>Test case for a conflicting request.</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Detected</td>
+<td><button type="button" class="review-button" data-incident="INC-6C18DA5869D9C25BCEBD4959" data-fingerprint="6C18DA5869D9C25BCEBD4959AA04DA2ED3A96C8E5144BD84DFF4204CE3DDA995" data-review-source="General" data-action-token="52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-D349E1535863EF0505305297</td>
+<td>Not captured</td>
+<td>CustomerSync</td>
+<td>customer-sync</td>
+<td>FAILURE</td>
+<td>2026-12-15 17:06:53.455</td>
+<td>2026-12-15 17:09:19.967</td>
+<td>Client Error; FAILURE; FAILED; ERROR; ABORTED</td>
+<td>404</td>
+<td>Client Error</td>
+<td>Synthetic resource was not found.</td>
+<td>Test case for a missing downstream resource.</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Detected</td>
+<td><button type="button" class="review-button" data-incident="INC-D349E1535863EF0505305297" data-fingerprint="D349E1535863EF0505305297C0E8A90E069E9768A6FABCE0940D05B9687E2191" data-review-source="General" data-action-token="52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-22441594D83CFD07075C1B3C</td>
+<td>Not captured</td>
+<td>CustomerSync</td>
+<td>customer-sync</td>
+<td>FAILURE</td>
+<td>2026-12-15 17:06:44.351</td>
+<td>2026-12-15 17:09:19.709</td>
+<td>Client Error; FAILURE; FAILED; ERROR; ABORTED</td>
+<td>403</td>
+<td>Client Error</td>
+<td>Synthetic permission check was denied.</td>
+<td>Test case for a forbidden response.</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Detected</td>
+<td><button type="button" class="review-button" data-incident="INC-22441594D83CFD07075C1B3C" data-fingerprint="22441594D83CFD07075C1B3CBD668A8717C899858E630BED6F6F9E015395D7AB" data-review-source="General" data-action-token="52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-9EBD2D1088130628AB347B5F</td>
+<td>Not captured</td>
+<td>CustomerSync</td>
+<td>customer-sync</td>
+<td>FAILURE</td>
+<td>2026-12-15 17:06:28.818</td>
+<td>2026-12-15 17:09:18.793</td>
+<td>Client Error; FAILURE; FAILED; ERROR; ABORTED</td>
+<td>401</td>
+<td>Client Error</td>
+<td>Synthetic authentication check failed.</td>
+<td>Test case for an unauthorized response; no credentials included.</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Detected</td>
+<td><button type="button" class="review-button" data-incident="INC-9EBD2D1088130628AB347B5F" data-fingerprint="9EBD2D1088130628AB347B5F503952DD0D2E42043A4FEAF850FEBB0C410BA7BC" data-review-source="General" data-action-token="52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-E871C5C3A93614956A773B01</td>
+<td>Not captured</td>
+<td>CustomerSync</td>
+<td>customer-sync</td>
+<td>FAILURE</td>
+<td>2026-12-15 17:06:14.978</td>
+<td>2026-12-15 17:09:18.077</td>
+<td>Client Error; FAILURE; FAILED; ERROR; ABORTED</td>
+<td>400</td>
+<td>Client Error</td>
+<td>Synthetic request payload was rejected.</td>
+<td>Test case for a bad request.</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Detected</td>
+<td><button type="button" class="review-button" data-incident="INC-E871C5C3A93614956A773B01" data-fingerprint="E871C5C3A93614956A773B01FDFA13F2A312A8A8F27DCD8E450BD08BDA93A6C3" data-review-source="General" data-action-token="52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-1011AB28B84FB49D2BB60026</td>
+<td>Not captured</td>
+<td>CustomerSync</td>
+<td>customer-sync</td>
+<td>FAILURE</td>
+<td>2026-12-15 16:58:25.777</td>
+<td>2026-12-15 16:59:38.223</td>
+<td>Client Error; FAILURE; FAILED; ERROR; ABORTED</td>
+<td>400</td>
+<td>Client Error</td>
+<td>Synthetic test failure for dashboard verification.</td>
+<td>No real customer transaction was involved.</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Detected</td>
+<td><button type="button" class="review-button" data-incident="INC-1011AB28B84FB49D2BB60026" data-fingerprint="1011AB28B84FB49D2BB60026DCDE69CEC5C892142105ABCCD5EA85F4FE1B4954" data-review-source="General" data-action-token="52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-99D27D70E1032B85CB58344C</td>
+<td>[TEST] CustomerSync – Database Connection Failure</td>
+<td>CustomerSync</td>
+<td>customer-sync</td>
+<td>FAILURE</td>
+<td>2026-12-12 21:59:12.719</td>
+<td>2026-12-12 22:17:12.935</td>
+<td>Database connection failure</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Reviewed</td>
+<td>k</td>
+<td>2026-12-13 23:21:57.057</td>
+<td>Detected</td>
+<td><span class="reviewed">Reviewed</span></td>
+</tr>
+<tr>
+<td>INC-880F5006AA39D2365B47B969</td>
+<td>[TEST] CustomerSync – Job Execution Failed</td>
+<td>CustomerSync</td>
+<td>customer-sync</td>
+<td>FAILURE</td>
+<td>2026-12-12 20:16:30.396</td>
+<td>2026-12-14 13:32:19.705</td>
+<td>Job execution failed; Server Error; FAILURE; FAILED; ERROR; ABORTED</td>
+<td>500</td>
+<td>Server Error</td>
+<td>Internal server error occurred while processing customer synchronization records.</td>
+<td>Not captured</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Detected</td>
+<td><button type="button" class="review-button" data-incident="INC-880F5006AA39D2365B47B969" data-fingerprint="880F5006AA39D2365B47B96974670CF6D703698CD9999DA3EE716828418F4E67" data-review-source="General" data-action-token="52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-A6EEED1F8ED234F5CC842EA2</td>
+<td>[TEST] MuleSoft Application Alert: PaymentSync flow failed (anb-payment-sync)</td>
+<td>CustomerSync</td>
+<td>customer-sync</td>
+<td>FAILURE</td>
+<td>2026-12-12 18:39:04.270</td>
+<td>2026-12-14 13:32:18.707</td>
+<td>Server Error; FAILURE; FAILED; ERROR; ABORTED</td>
+<td>500</td>
+<td>Server Error</td>
+<td>PaymentSync process failed while submitting payment transaction details.</td>
+<td>The application encountered an internal processing error during payment submission.</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Detected</td>
+<td><button type="button" class="review-button" data-incident="INC-A6EEED1F8ED234F5CC842EA2" data-fingerprint="A6EEED1F8ED234F5CC842EA2D4C6540246E02F2D46136A685C191BD26422C1D2" data-review-source="MuleSoft" data-action-token="288B53081707EDD4EEDC8BC598D17E1C0FA4DFE919E4B5FF2C033DC45BD79D60" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-3D13ED12F0E6760513FCADEE</td>
+<td>[QA TEST] CustomerSync - Job Execution Failed</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>FAILURE</td>
+<td>2026-12-11 22:01:39.609</td>
+<td>2026-12-12 15:37:17.354</td>
+<td>Execution Status: FAILED; Job execution failed</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Detected</td>
+<td><button type="button" class="review-button" data-incident="INC-3D13ED12F0E6760513FCADEE" data-fingerprint="4293BB3CAF3CF8A589CB1DD65CD22B95FCC14D0E1A9A4E781E6A8A578EBDEE1E" data-review-source="General" data-action-token="52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-938F21B22C737E0BE0B9B31E</td>
+<td>[QA] PaymentSync - Production Job Execution Failed</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>FAILURE</td>
+<td>2026-12-11 21:11:10.612</td>
+<td>2026-12-12 15:37:16.972</td>
+<td>Execution Status: FAILED; Job execution failed; All retry attempts failed</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Reviewed</td>
+<td>k</td>
+<td>2026-12-13 21:56:17.589</td>
+<td>Detected</td>
+<td><span class="reviewed">Reviewed</span></td>
+</tr>
+<tr>
+<td>INC-4696DEB58103B4EFF7E6D609</td>
+<td>[TEST] MuleSoft Application Alert: Error in CustomerSync flow (anb-customer-sync)</td>
+<td>anb-customer-sync</td>
+<td>MuleSoft</td>
+<td>FAILURE</td>
+<td>2026-12-12 14:59:59.721</td>
+<td>2026-12-15 17:08:56.091</td>
+<td>MuleSoft configured failure evaluation</td>
+<td>500</td>
+<td>Not captured</td>
+<td>CustomerSync process failed during customer data synchronization.</td>
+<td>Not captured</td>
+<td>Reviewed</td>
+<td>Kuntal</td>
+<td>2026-12-12 15:37:45.709</td>
+<td>Active</td>
+<td><span class="reviewed">Reviewed</span></td>
+</tr>
+<tr>
+<td>INC-BBF7A9F54A21CBF3070624CB</td>
+<td>[TEST] MuleSoft Application Alert: Error in CustomerSync flow (anb-customer-sync)</td>
+<td>anb-customer-sync</td>
+<td>MuleSoft</td>
+<td>FAILURE</td>
+<td>2026-12-12 14:50:15.058</td>
+<td>2026-12-15 17:08:56.091</td>
+<td>MuleSoft configured failure evaluation</td>
+<td>500</td>
+<td>Not captured</td>
+<td>CustomerSync process failed during customer data synchronization.</td>
+<td>Not captured</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Active</td>
+<td><button type="button" class="review-button" data-incident="INC-BBF7A9F54A21CBF3070624CB" data-fingerprint="C6713D8CB0C834EB7153B3E393173ECDE3645F6A7AD027F4FD8CD3F7A43B1629" data-review-source="MuleSoft" data-action-token="288B53081707EDD4EEDC8BC598D17E1C0FA4DFE919E4B5FF2C033DC45BD79D60" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-02DDC1859D4820844BF79B71</td>
+<td>[TEST] MuleSoft Application Notification: Successfully Completed LoanSync process (anb-loan-sync)</td>
+<td>anb-loan-sync</td>
+<td>MuleSoft</td>
+<td>FAILURE</td>
+<td>2026-12-12 13:15:45.242</td>
+<td>2026-12-15 17:08:56.091</td>
+<td>MuleSoft configured failure evaluation</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Active</td>
+<td><button type="button" class="review-button" data-incident="INC-02DDC1859D4820844BF79B71" data-fingerprint="7A77AAFFC7F0E57884000D855A0B0F898A1368C6AF83F98391F57D2832E57985" data-review-source="MuleSoft" data-action-token="288B53081707EDD4EEDC8BC598D17E1C0FA4DFE919E4B5FF2C033DC45BD79D60" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-6ABD5E0FE704C106F7E00844</td>
+<td>[TEST] MuleSoft Application Notification: Successfully Completed CustomerSync process (anb-customer-sync)</td>
+<td>anb-customer-sync</td>
+<td>MuleSoft</td>
+<td>FAILURE</td>
+<td>2026-12-12 13:07:46.459</td>
+<td>2026-12-15 17:08:56.091</td>
+<td>MuleSoft configured failure evaluation</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Active</td>
+<td><button type="button" class="review-button" data-incident="INC-6ABD5E0FE704C106F7E00844" data-fingerprint="9D441BE86F799640F6C4EF8EA73ADFAB7F0845AA332EE60214AEF143923506E8" data-review-source="MuleSoft" data-action-token="288B53081707EDD4EEDC8BC598D17E1C0FA4DFE919E4B5FF2C033DC45BD79D60" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-328D2245BFF7A8330CDE9470</td>
+<td>[TEST] MuleSoft Application Alert: Error in CustomerSync flow (anb-customer-sync)</td>
+<td>anb-customer-sync</td>
+<td>MuleSoft</td>
+<td>FAILURE</td>
+<td>2026-12-12 13:03:54.083</td>
+<td>2026-12-15 17:08:56.091</td>
+<td>MuleSoft configured failure evaluation</td>
+<td>400</td>
+<td>Not captured</td>
+<td>Bad Request</td>
+<td>Not captured</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Active</td>
+<td><button type="button" class="review-button" data-incident="INC-328D2245BFF7A8330CDE9470" data-fingerprint="00B41543D725B85E58E6D3CA2A66C323A9051C93685B173C127626A2D8B0B2C7" data-review-source="MuleSoft" data-action-token="288B53081707EDD4EEDC8BC598D17E1C0FA4DFE919E4B5FF2C033DC45BD79D60" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<tr>
+<td>INC-3A1352B7E031D552020D7A2E</td>
+<td>[TEST] MuleSoft Application Alert: Error in ARP SMS SFTP flow (anb-arp-sms-del)</td>
+<td>anb-arp-sms-del</td>
+<td>MuleSoft</td>
+<td>FAILURE</td>
+<td>2026-12-12 13:01:31.915</td>
+<td>2026-12-15 17:08:56.091</td>
+<td>MuleSoft configured failure evaluation</td>
+<td>500</td>
+<td>Not captured</td>
+<td>Internal Server Error</td>
+<td>Not captured</td>
+<td>Required</td>
+<td>Not captured</td>
+<td>Not captured</td>
+<td>Active</td>
+<td><button type="button" class="review-button" data-incident="INC-3A1352B7E031D552020D7A2E" data-fingerprint="00E67D91434D29F637AFFDB92908388B73FF49A9A89C60EA8EC0FBE0D040ECEA" data-review-source="MuleSoft" data-action-token="288B53081707EDD4EEDC8BC598D17E1C0FA4DFE919E4B5FF2C033DC45BD79D60" onclick="markReviewed(this)">Mark as Reviewed</button></td>
+</tr>
+<script>const generalReviewActionToken='52272BCAB8BB061F16D2126A0AE4646ABA0527A759FA3BD21F3BACBA8DA328D6';async function scanInbox(button){button.disabled=true;document.getElementById("action-status").textContent="Scanning recent Inbox messages...";try{const response=await fetch("/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({actionToken:generalReviewActionToken})});const result=await response.json();if(!response.ok){throw new Error(result.message||"Inbox scan could not be completed.");}window.location.reload();}catch(error){button.disabled=false;document.getElementById("action-status").textContent=error.message;}}async function markReviewed(button){let reviewer=window.prompt("Enter your name to record this review:")||"";reviewer=reviewer.trim();if(!reviewer){document.getElementById("action-status").textContent="Review cancelled; a reviewer name is required.";return;}button.disabled=true;try{const response=await fetch("/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({incidentReference:button.dataset.incident,fingerprint:button.dataset.fingerprint,reviewSource:button.dataset.reviewSource,reviewerName:reviewer,actionToken:button.dataset.actionToken})});const result=await response.json();if(!response.ok){throw new Error(result.message||"Review could not be saved.");}window.location.reload();}catch(error){button.disabled=false;document.getElementById("action-status").textContent=error.message;}}</script>
+</tbody></table></div></body></html>

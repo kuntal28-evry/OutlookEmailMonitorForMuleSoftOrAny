@@ -126,12 +126,93 @@ function Get-MonitoringConfiguration {
 }
 
 
+function Get-ApplicableMonitoringSource {
+
+    param(
+        [string]$SenderEmail,
+        $Configuration
+    )
+
+    if ($null -eq $Configuration.PSObject.Properties["Sources"]) {
+        return $null
+    }
+
+    $ruleSourceIds = @(
+        foreach ($rule in @($Configuration.Rules)) {
+            if ($rule.enabled -eq $true) {
+                foreach ($sourceId in @($rule.sourceIds)) {
+                    [string]$sourceId
+                }
+            }
+        }
+    )
+    $matchingSources = @(
+        foreach ($source in @($Configuration.Sources)) {
+            if (
+                $source.enabled -ne $true -or
+                $ruleSourceIds -notcontains [string]$source.id
+            ) {
+                continue
+            }
+
+            if ($source.senderMatch.mode -eq "any") {
+                $source
+                continue
+            }
+
+            $hasMatchingAddress = @(
+                $source.senderMatch.addresses |
+                    Where-Object {
+                        $_.enabled -eq $true -and
+                        [string]::Equals(
+                            ([string]$_.email).Trim(),
+                            ([string]$SenderEmail).Trim(),
+                            [System.StringComparison]::OrdinalIgnoreCase
+                        )
+                    }
+            ).Count -gt 0
+            if ($hasMatchingAddress) {
+                $source
+            }
+        }
+    )
+
+    if ($matchingSources.Count -gt 1) {
+        throw [System.IO.InvalidDataException]::new(
+            "The sender matches multiple enabled monitoring sources; resolve the source overlap in email-sources.json."
+        )
+    }
+    if ($matchingSources.Count -eq 0) {
+        return $null
+    }
+
+    return $matchingSources[0]
+}
+
+
 function Get-ApplicableRules {
 
     param(
         [string]$SenderEmail,
         $Configuration
     )
+
+    if ($null -ne $Configuration.PSObject.Properties["Sources"]) {
+        $source = Get-ApplicableMonitoringSource `
+            -SenderEmail $SenderEmail `
+            -Configuration $Configuration
+        if ($null -eq $source) {
+            return @()
+        }
+        $sourceId = [string]$source.id
+        return @(
+            $Configuration.Rules |
+                Where-Object {
+                    $_.enabled -eq $true -and
+                    @($_.sourceIds) -contains $sourceId
+                }
+        )
+    }
 
     # Find the configured and enabled sender
     $sender = $Configuration.Senders |
@@ -155,4 +236,95 @@ function Get-ApplicableRules {
     )
 
     return $applicableRules
+}
+
+
+function Get-GeneralMonitoringConfiguration {
+
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$ProjectRoot
+    )
+
+    if (-not (Get-Command Import-EmailMonitorConfiguration -ErrorAction SilentlyContinue)) {
+        throw [System.InvalidOperationException]::new(
+            "The V2 email configuration loader must be loaded before general monitoring."
+        )
+    }
+
+    $previousSnapshot = $null
+    try {
+        $previousSnapshot = Get-CurrentEmailMonitorConfiguration
+    }
+    catch [System.InvalidOperationException] {
+        $previousSnapshot = $null
+    }
+
+    try {
+        $configuration = Import-EmailMonitorConfiguration -ProjectRoot $ProjectRoot
+        $referencedSourceIds = [System.Collections.Generic.HashSet[string]]::new(
+            [System.StringComparer]::OrdinalIgnoreCase
+        )
+        foreach ($rule in @($configuration.Rules)) {
+            if ($rule.enabled -eq $true) {
+                if (
+                    $rule.type -eq "classification" -and
+                    $rule.outcome -eq "PASS"
+                ) {
+                    throw [System.IO.InvalidDataException]::new(
+                        "General monitoring uses SUCCESS rather than PASS; PASS rules belong to a separate evaluator."
+                    )
+                }
+                foreach ($sourceId in @($rule.sourceIds)) {
+                    $null = $referencedSourceIds.Add([string]$sourceId)
+                }
+            }
+        }
+
+        $addresses = [System.Collections.Generic.HashSet[string]]::new(
+            [System.StringComparer]::OrdinalIgnoreCase
+        )
+        foreach ($source in @($configuration.Sources)) {
+            if (
+                $source.enabled -ne $true -or
+                -not $referencedSourceIds.Contains([string]$source.id)
+            ) {
+                continue
+            }
+
+            if ($source.senderMatch.mode -ne "allowlist") {
+                throw [System.IO.InvalidDataException]::new(
+                    "General monitoring requires an explicit sender allowlist for source '$($source.id)'."
+                )
+            }
+            if (
+                $source.outlook.mailbox.type -ne "default" -or
+                @($source.outlook.folders).Count -ne 1 -or
+                @($source.outlook.folders[0]).Count -ne 1 -or
+                $source.outlook.folders[0][0] -ine "Inbox"
+            ) {
+                throw [System.IO.InvalidDataException]::new(
+                    "General monitoring currently supports only the default Outlook Inbox for source '$($source.id)'."
+                )
+            }
+
+            foreach ($address in @($source.senderMatch.addresses)) {
+                if ($address.enabled -ne $true) {
+                    continue
+                }
+                if (-not $addresses.Add(([string]$address.email).Trim())) {
+                    throw [System.IO.InvalidDataException]::new(
+                        "Enabled general monitoring sources cannot share a sender address."
+                    )
+                }
+            }
+        }
+
+        return $configuration
+    }
+    catch {
+        $script:EmailMonitorActiveConfiguration = $previousSnapshot
+        throw
+    }
 }

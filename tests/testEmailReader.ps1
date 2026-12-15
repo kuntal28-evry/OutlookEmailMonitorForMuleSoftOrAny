@@ -204,7 +204,116 @@ if (
 ) {
     throw "An email arriving after snapshot creation entered the active scan."
 }
-$passed = 2
 Write-Host "[PASS] Oldest-first bounded batches exclude post-snapshot arrivals" `
     -ForegroundColor Green
+$passed = 3
+
+$script:metadataBodyReads = 0
+$metadataItems = [MockOutlookItems]::new()
+$metadataItem = [PSCustomObject]@{
+    Class = 43
+    EntryID = "metadata-first-entry"
+    PropertyAccessor = [MockPropertyAccessor]::new(
+        "<metadata-first@example.test>",
+        $false
+    )
+    SenderName = "Metadata Sender"
+    SenderEmailAddress = "metadata@example.test"
+    Subject = "Metadata-only discovery"
+    ReceivedTime = [datetime]"2025-01-05T00:00:00"
+}
+$metadataItem |
+    Add-Member `
+        -MemberType ScriptProperty `
+        -Name "Body" `
+        -Value {
+            $script:metadataBodyReads++
+            return "Lazy body"
+        }
+$metadataItem |
+    Add-Member `
+        -MemberType ScriptProperty `
+        -Name "BodyFormat" `
+        -Value {
+            $script:metadataBodyReads++
+            return 1
+        }
+$metadataItems.Add($metadataItem) | Out-Null
+$metadataContext = New-OutlookEmailBatchContext -Inbox ([PSCustomObject]@{
+    Items = $metadataItems
+    StoreID = "metadata-store"
+})
+$metadataBatch = Get-OutlookEmailBatch `
+    -Context $metadataContext `
+    -Limit 1 `
+    -MetadataOnly
+
+if (
+    $script:metadataBodyReads -ne 0 -or
+    $metadataBatch.Emails[0].SenderEmailAddress -ne "metadata@example.test" -or
+    $null -eq $metadataBatch.Emails[0].PSObject.Properties["OutlookItem"]
+) {
+    throw "Metadata-only discovery accessed the body or omitted the Outlook item handle."
+}
+Write-Host "[PASS] Metadata-only discovery does not access the email body" `
+    -ForegroundColor Green
+$passed++
+
+$body = Get-OutlookEmailBody -Email $metadataBatch.Emails[0]
+if (
+    $body -ne "Lazy body" -or
+    $script:metadataBodyReads -ne 2 -or
+    $null -ne $metadataBatch.Emails[0].PSObject.Properties["OutlookItem"]
+) {
+    throw "Deferred body access did not read and release the selected Outlook item."
+}
+Write-Host "[PASS] Selected email body is read only when requested" `
+    -ForegroundColor Green
+$passed++
+
+$failedBodyItems = [MockOutlookItems]::new()
+$failedBodyItem = [PSCustomObject]@{
+    Class = 43
+    EntryID = "body-read-failure"
+    PropertyAccessor = [MockPropertyAccessor]::new(
+        "<body-failure@example.test>",
+        $false
+    )
+    SenderName = "Metadata Sender"
+    SenderEmailAddress = "metadata@example.test"
+    Subject = "Body read failure"
+    ReceivedTime = [datetime]"2025-01-06T00:00:00"
+}
+$failedBodyItem |
+    Add-Member `
+        -MemberType ScriptProperty `
+        -Name "Body" `
+        -Value { throw "Synthetic body access failure." }
+$failedBodyItem |
+    Add-Member `
+        -MemberType NoteProperty `
+        -Name "BodyFormat" `
+        -Value 1
+$failedBodyItems.Add($failedBodyItem) | Out-Null
+$failedBodyBatch = Get-OutlookEmailBatch `
+    -Context (New-OutlookEmailBatchContext -Inbox ([PSCustomObject]@{
+        Items = $failedBodyItems
+        StoreID = "failure-store"
+    })) `
+    -Limit 1 `
+    -MetadataOnly
+$bodyReadFailed = $false
+try {
+    Get-OutlookEmailBody -Email $failedBodyBatch.Emails[0] | Out-Null
+}
+catch [System.IO.IOException] {
+    $bodyReadFailed = $true
+}
+if (-not $bodyReadFailed) {
+    throw "A failed deferred body read was not surfaced."
+}
+Write-Host "[PASS] Body-read failures are surfaced without returning body content" `
+    -ForegroundColor Green
+$passed++
+
 Write-Host "`nEmail Reader tests passed: $passed" -ForegroundColor Green

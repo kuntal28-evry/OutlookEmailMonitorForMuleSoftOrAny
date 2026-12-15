@@ -20,9 +20,9 @@ does not make the application production-ready or guarantee 24x7 availability.
 
 - [ ] Confirm Windows PowerShell 5.1 and Classic Outlook prerequisites.
 - [ ] Confirm Outlook is configured only for the intended approved profile.
-- [ ] Review `config/senders.json`, `config/rules.json`, and
+- [ ] Review `config/email-sources.json`, `config/email-rules.json`, and
       `config/templates.json` locally; do not include sensitive addresses in
-      screenshots or shared artifacts.
+      screenshots or shared artifacts. Keep the legacy sender/rule files.
 - [ ] Confirm `config/ai.json` remains disabled unless local AI use is
       explicitly approved.
 - [ ] Confirm `config/failurePatterns.json` remains disabled unless pattern

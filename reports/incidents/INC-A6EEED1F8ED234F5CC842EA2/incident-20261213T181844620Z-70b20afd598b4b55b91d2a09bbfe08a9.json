@@ -1,0 +1,58 @@
+{
+    "SchemaVersion":  2,
+    "IncidentReference":  "INC-A6EEED1F8ED234F5CC842EA2",
+    "DetectionTimestampUtc":  "2026-12-13T18:18:44.4310250Z",
+    "ConfirmedFacts":  {
+                           "DeterministicClassification":  "FAILURE",
+                           "ClassificationReason":  "An explicit final failure condition matched.",
+                           "MatchedFailureConditions":  [
+                                                            "Server Error",
+                                                            "FAILURE",
+                                                            "FAILED",
+                                                            "ERROR",
+                                                            "ABORTED"
+                                                        ],
+                           "RecoveryInformation":  null,
+                           "NotificationGenerationStatus":  "Generated",
+                           "Application":  "anb-payment-sync",
+                           "Environment":  "TEST",
+                           "JobName":  "",
+                           "FlowName":  "PaymentSync",
+                           "Status":  "FAILURE",
+                           "ErrorCode":  "500",
+                           "ErrorCategory":  "Server Error",
+                           "ErrorMessage":  "PaymentSync process failed while submitting payment transaction details.",
+                           "ErrorDescription":  "The application encountered an internal processing error during payment submission."
+                       },
+    "AIAdvisories":  {
+                         "Interpretation":  null,
+                         "FailureAnalysis":  null,
+                         "FailurePatternAnalysis":  {
+                                                        "AnalysisStatus":  "DISABLED",
+                                                        "WindowDays":  30,
+                                                        "MinimumOccurrences":  2,
+                                                        "SimilarityThreshold":  0.6,
+                                                        "HistoricalRecordsUsed":  0,
+                                                        "InvalidRecordsIgnored":  0,
+                                                        "Patterns":  [
+
+                                                                     ],
+                                                        "DeterministicSummary":  "Pattern analysis is disabled by configuration.",
+                                                        "AIAdvisory":  null,
+                                                        "HumanReviewRequired":  true
+                                                    }
+                     },
+    "HumanReviewStatus":  "Required",
+    "RecommendedInvestigationSteps":  [
+
+                                      ],
+    "LifecycleState":  "Detected",
+    "ReportGeneratedAtUtc":  "2026-12-13T18:18:44.6205136Z",
+    "UnavailableInformation":  [
+                                   "Raw email text, sender addresses, identifiers and quoted AI evidence are omitted for privacy.",
+                                   "No AI interpretation was attached to this incident.",
+                                   "AI failure analysis was unavailable, disabled, or failed.",
+                                   "Failure-pattern analysis status: DISABLED.",
+                                   "No deterministic recovery condition was matched; recovery outcome is unavailable."
+                               ]
+}
